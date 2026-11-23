@@ -1,6 +1,6 @@
 # bcl tool app — 인수인계 문서 (AGENTS.md)
 
-> 작성일 2026-11-15 · 최종 갱신 2026-11-20. 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
+> 작성일 2026-11-15 · 최종 갱신 2026-11-23. 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
 > 이 문서 작성 시점에 인게임 재검증은 하지 않았다. **"실측"** 표시는 디스크에서 직접 읽은 값, **"미확인"**은 다음 세션에서 확인할 항목이다.
 
 ## 0. 프로젝트 개요
@@ -105,3 +105,9 @@
 
 - 작업 전 기존 문서(0절)부터 읽는다.
 - 인게임 동작을 확인하면 3·5절의 **미확인** 항목을 실제 내용으로 바꾼다.
+
+## 8. 2026-11-23 감사 요약
+
+- 전 파일 감사 결과 구조는 양호(Services/ViewModels 분리, 테스트 105개). 병목 2곳 병렬화: `GameDiscoveryService.Discover`, `DonorSearchService.Find` (상세는 docs/05 "성능 개선 기록").
+- 리팩토링 후보(미실시, 회귀 테스트 보강 후): `CrashLogAnalyzerService`의 `IsGameSpecificMember` 휴리스틱과 `ClassifyCrash` 분기 분할.
+- 인게임·GUI 실기 검증은 하지 않음(단위 테스트만 통과).

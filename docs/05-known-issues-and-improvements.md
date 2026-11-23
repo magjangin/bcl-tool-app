@@ -66,6 +66,13 @@
 | **2** | 자동 선택 | 권장 기준이 "도너 쪽 파일이 더 크다"입니다. 크기가 같거나 작으면서 특정 API만 잘린 경우는 놓칩니다. 게임에 없는 핵심 BCL은 목록에만 알리고 자동 선택하지 않습니다 | `BclAssemblyInspectorService.CompareDirectories` |
 | **3** | 감지·비교 | 수동 이식 때 남긴 `.dll.orig` 원본을 읽지 않아, 이미 이식한 게임의 원래 상태를 앱에서 확인할 수 없습니다 | `BclStrippingDetectorService`, `BclAssemblyInspectorService` |
 | **4** | 진단 범위 | 게임에 번들된 서드파티 DLL(예: `ZString.dll`)이 잘린 경우를 진단하지 않습니다. 감지기는 mscorlib·System.Core만 보고, 로그 분석기는 `System.*`이 아닌 VTable 오류를 판단 보류로 둡니다. `Invalid type ... for instance field` 형식은 인식하지 않습니다 | `BclStrippingDetectorService`, `CrashLogAnalyzerService` |
+| **5** | 리팩토링 후보 | `CrashLogAnalyzerService.IsGameSpecificMember`는 `game`·`player`·`stage` 같은 부분 문자열 휴리스틱이라 오분류 여지가 있습니다. `ClassifyCrash`도 분기가 길어 예외 종류별 핸들러로 나눌 수 있습니다. 동작을 바꾸므로 회귀 테스트를 늘린 뒤 진행하세요 | `CrashLogAnalyzerService` |
+| **6** | 백업 비용 | 이식 백업이 `Managed` 최상위 파일을 전부 복사한 뒤 다시 읽어 해시합니다. 교체 대상 DLL만 복사하면 줄지만, 일반 스냅샷 복원 의미가 달라져 보류했습니다 | `BclTransplantService.CreateBackup` |
+
+### 성능 개선 기록 (2026-11-23 감사)
+* `GameDiscoveryService.Discover`: 게임 폴더 검사(`InspectGame`)를 병렬(최대 8)로 실행합니다. 경로 수집·중복 제거는 순차, 결과는 이름순 정렬, 경고는 정렬해 출력 순서를 유지합니다.
+* `DonorSearchService.Find`: 상위 30개 후보의 mscorlib 정밀 분석을 병렬로 캐시에 채운 뒤 순위 순서대로 판정하므로 결과는 기존과 같습니다.
+* `GameDiscoveryService.InspectGame`의 `app.info` 읽기는 빈 `catch`를 IO/권한 오류로 좁혔습니다.
 
 ---
 
