@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using BclToolApp.Models;
 using Mono.Cecil;
 
@@ -89,13 +90,17 @@ public sealed class DonorSearchService
         }
 
         var accepted = new List<(Raw Raw, long Size, int LineRank, int PatchDistance, int Methods, int Major)>();
-        int inspected = 0;
-        foreach (var entry in scored
-            .OrderBy(x => x.LineRank).ThenBy(x => x.PatchDistance).ThenBy(x => x.Raw.SourceRank).ThenByDescending(x => x.Size))
+        var window = scored
+            .OrderBy(x => x.LineRank).ThenBy(x => x.PatchDistance).ThenBy(x => x.Raw.SourceRank).ThenByDescending(x => x.Size)
+            .Take(DeepInspectLimit).ToList();
+        // Opening up to 30 multi-megabyte mscorlibs is the dominant cost; warm the cache in parallel,
+        // then walk the window in rank order so the result stays deterministic.
+        Parallel.ForEach(window,
+            new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8), CancellationToken = cancellationToken },
+            entry => DeepInspect(Path.Combine(entry.Raw.BclPath, "mscorlib.dll")));
+        foreach (var entry in window)
         {
-            if (inspected >= DeepInspectLimit) break;
             cancellationToken.ThrowIfCancellationRequested();
-            inspected++;
             var deep = DeepInspect(Path.Combine(entry.Raw.BclPath, "mscorlib.dll"));
             if (deep.Error != null) { Reject("mscorlib 정밀 분석 실패"); continue; }
             if (deep.Major == 0) { Reject("mscorlib 어셈블리가 아님"); continue; }

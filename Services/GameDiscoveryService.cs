@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using BclToolApp.Models;
 using Microsoft.Win32;
@@ -54,6 +56,7 @@ public sealed class GameDiscoveryService
             catch (Exception ex) { result.Warnings.Add($"검색 경로 확인 실패: {ex.Message}"); }
         }
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var toInspect = new List<string>();
         foreach (var library in libraries)
         {
             try
@@ -75,8 +78,7 @@ public sealed class GameDiscoveryService
                             result.Warnings.Add($"{Path.GetFileName(path)}: Junction 또는 심볼릭 링크 폴더는 건너뜁니다.");
                             continue;
                         }
-                        var game = InspectGame(path);
-                        if (game != null) result.Games.Add(game);
+                        toInspect.Add(path);
                     }
                     catch (OperationCanceledException) { throw; }
                     catch (Exception ex) { result.Warnings.Add($"{Path.GetFileName(path)}: {ex.Message}"); }
@@ -85,6 +87,26 @@ public sealed class GameDiscoveryService
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { result.Warnings.Add($"{library}: {ex.Message}"); }
         }
+
+        // InspectGame is a burst of small directory probes per game; hundreds of installs make it the slow
+        // part of a scan, so run it in parallel. Order is restored by the sort below.
+        var found = new ConcurrentBag<InstalledGame>();
+        var failures = new ConcurrentBag<string>();
+        Parallel.ForEach(toInspect,
+            new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8), CancellationToken = cancellationToken },
+            path =>
+            {
+                try
+                {
+                    if (InspectGame(path) is { } game) found.Add(game);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failures.Add($"{Path.GetFileName(path)}: {ex.Message}");
+                }
+            });
+        result.Games.AddRange(found);
+        result.Warnings.AddRange(failures.OrderBy(w => w, StringComparer.OrdinalIgnoreCase));
         result.Games.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
         return result;
     }
@@ -182,7 +204,7 @@ public sealed class GameDiscoveryService
                         }
                     }
                 }
-                catch { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
         }
 
