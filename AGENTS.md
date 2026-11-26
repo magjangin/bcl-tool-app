@@ -1,13 +1,13 @@
 # bcl tool app — 인수인계 문서 (AGENTS.md)
 
-> 작성일 2026-11-15 · 최종 갱신 2026-11-23. 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
+> 작성일 2026-11-15 · 최종 갱신 2026-11-26 (v1.1.0 릴리즈). 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
 > 이 문서 작성 시점에 인게임 재검증은 하지 않았다. **"실측"** 표시는 디스크에서 직접 읽은 값, **"미확인"**은 다음 세션에서 확인할 항목이다.
 
 ## 0. 프로젝트 개요
 
-- **무엇인가:** BCL 이식 & 모드 크래시 도우미(Avalonia, net8). 스트리핑된 Mono BCL을 탐지하고, 도너 게임에서 BCL을 찾아 이식하며, MelonLoader 크래시 로그를 분석. 테스트 `BclToolApp.Tests` (105개 통과, 경고 0개), 문서 `docs/01~`, `STRIPPING_RESULTS.md`.
+- **무엇인가:** BCL 이식 & 모드 크래시 도우미(Avalonia, net8, v1.1.0). 스트리핑된 Mono BCL을 탐지하고, 도너 게임에서 BCL을 찾아 이식하며, MelonLoader 크래시 로그를 분석. 테스트 `BclToolApp.Tests` (107개 통과, 경고 0개), 문서 `docs/01~`, `STRIPPING_RESULTS.md`.
 - **종류:** 게임 모드가 아닌 앱/도구
-- **최근 수정일(파일 기준):** 2026-11-20
+- **최근 수정일(파일 기준):** 2026-11-26
 - **git 원격:** `origin` (`https://github.com/magjangin/bcl-tool-app.git`), `local` (`H:\local-repos\bcl tool app.git`)
 - **최근 커밋:**
   - `4428f3c Add GitHub Sponsors funding configuration`
@@ -111,3 +111,15 @@
 - 전 파일 감사 결과 구조는 양호(Services/ViewModels 분리, 테스트 105개). 병목 2곳 병렬화: `GameDiscoveryService.Discover`, `DonorSearchService.Find` (상세는 docs/05 "성능 개선 기록").
 - 리팩토링 후보(미실시, 회귀 테스트 보강 후): `CrashLogAnalyzerService`의 `IsGameSpecificMember` 휴리스틱과 `ClassifyCrash` 분기 분할.
 - 인게임·GUI 실기 검증은 하지 않음(단위 테스트만 통과).
+
+## 9. 2026-11-26 v1.1.0 릴리즈 및 안정성 강화 요약
+
+- **업데이트 내성 및 파일 무결성 강화:**
+  - `BclTransplantService`: 스팀 무결성 검사나 업데이트 후 파일에 걸릴 수 있는 `ReadOnly` 속성을 자동 감지 및 해제(`EnsureWritable`, `SafeDelete`). 롤백 및 백업 복원 시 쓰기/삭제 권한 오류 차단.
+  - `BclAssemblyCatalog`: 최신 .NET 어셈블리(`System.Threading.Channels.dll`, `System.Formats.Asn1.dll` 등)를 NuGet 제외 목록에 추가하여 최신 런타임/서드파티 BCL 오인식 방지.
+- **병목 및 UI 반응성 개선:**
+  - `AssemblyDiffViewModel.Scan`: 비동기 래퍼 `ScanAsync()` 및 `IsScanning` 상태 바인딩 제공.
+  - `TransplantViewModel`: `ExecuteTransplantAsync()`, `RestoreLastBackupAsync()` 및 `IsTransplanting` 상태 바인딩 제공. 기존 동기 명령과 100% 호환성 유지.
+- **빌드 및 품질:**
+  - 버전 메타데이터 명시: v1.1.0 (`BclToolApp.csproj`).
+  - 신규 회귀 테스트 추가: `ReadOnlyFileTransplantAndRestoreCanSucceed`, `AsyncViewModelScanningAndTransplantWork` (총 107개 테스트 통과, 경고 0개).

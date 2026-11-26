@@ -1,8 +1,8 @@
 # 05. 알려진 문제 및 개선 로드맵 (Known Issues & Roadmap)
 
-## 1. 해결된 재현 테스트 (10건)
+## 1. 해결된 재현 테스트 (12건)
 
-`BclToolApp.Tests/BugReproTests.cs`에 실제 스팀 라이브러리와 모딩 환경에서 모은 엣지 케이스와 회귀 테스트가 들어 있고, 모두 해결되어 통과합니다. 전체 테스트는 105개이며 모두 통과합니다(2026-11-20, 복원/로그 분석/탐색/성능 회귀 테스트 6건 추가 및 경고 0개 달성).
+`BclToolApp.Tests/BugReproTests.cs`에 실제 스팀 라이브러리와 모딩 환경에서 모은 엣지 케이스와 회귀 테스트가 들어 있고, 모두 해결되어 통과합니다. 전체 테스트는 107개이며 모두 통과합니다(2026-11-26, ReadOnly 파일 이식·복원 내구성 및 비동기 ViewModel 테스트 2건 추가 및 경고 0개 달성).
 
 | 번호 | 테스트 명칭 | 원래 현상 | 해결 방식 |
 |:---:|---|---|---|
@@ -16,6 +16,8 @@
 | **8** | `RollbackAfterUnbackedSecondTransplantDoesNotLeaveMixedState` | 백업 없이 2차 이식을 진행한 뒤 이전 백업으로 복원할 때 일부 파일만 롤백되어 불완전 상태 발생 | 백업 없이 이식하면 이전 백업의 복원 버튼을 비활성화 |
 | **9** | `JunctionedGameFolderIsNotSilentlyDropped` | Junction(심볼릭 링크)으로 연결된 게임 폴더가 경고도 없이 검색 목록에서 누락 | 건너뛰되 경고 목록에 기록 |
 | **10** | `PlayerLogIsFoundInLocalLow` | 게임 폴더 외부에 있는 `%USERPROFILE%\AppData\LocalLow` 경로의 `Player.log` 미탐색 | `*_Data/app.info`의 회사명/제품명으로 LocalLow 로그 연결 |
+| **11** | `ReadOnlyFileTransplantAndRestoreCanSucceed` | 스팀 무결성 또는 읽기 전용 속성이 걸린 대상 파일 복사·삭제 시 `UnauthorizedAccessException` 크래시 | 대상 파일 쓰기/삭제 전 `EnsureWritable` / `SafeDelete`로 ReadOnly 속성 자동 해제 |
+| **12** | `AsyncViewModelScanningAndTransplantWork` | 대용량 어셈블리 비교 및 이식 작업 시 UI 프리징 및 비동기 상태 누락 | `ScanAsync`, `ExecuteTransplantAsync`, `RestoreLastBackupAsync` 및 상태 바인딩 연동 |
 
 ---
 
@@ -69,10 +71,12 @@
 | **5** | 리팩토링 후보 | `CrashLogAnalyzerService.IsGameSpecificMember`는 `game`·`player`·`stage` 같은 부분 문자열 휴리스틱이라 오분류 여지가 있습니다. `ClassifyCrash`도 분기가 길어 예외 종류별 핸들러로 나눌 수 있습니다. 동작을 바꾸므로 회귀 테스트를 늘린 뒤 진행하세요 | `CrashLogAnalyzerService` |
 | **6** | 백업 비용 | 이식 백업이 `Managed` 최상위 파일을 전부 복사한 뒤 다시 읽어 해시합니다. 교체 대상 DLL만 복사하면 줄지만, 일반 스냅샷 복원 의미가 달라져 보류했습니다 | `BclTransplantService.CreateBackup` |
 
-### 성능 개선 기록 (2026-11-23 감사)
+### 성능 개선 기록 (2026-11-23 감사 및 2026-11-26 v1.1.0)
 * `GameDiscoveryService.Discover`: 게임 폴더 검사(`InspectGame`)를 병렬(최대 8)로 실행합니다. 경로 수집·중복 제거는 순차, 결과는 이름순 정렬, 경고는 정렬해 출력 순서를 유지합니다.
 * `DonorSearchService.Find`: 상위 30개 후보의 mscorlib 정밀 분석을 병렬로 캐시에 채운 뒤 순위 순서대로 판정하므로 결과는 기존과 같습니다.
 * `GameDiscoveryService.InspectGame`의 `app.info` 읽기는 빈 `catch`를 IO/권한 오류로 좁혔습니다.
+* `BclTransplantService`: `EnsureWritable`과 `SafeDelete`를 통해 파일 ReadOnly 속성으로 인한 쓰기/삭제 실패를 원천 차단하여 스팀 업데이트 내구성을 강화했습니다.
+* `AssemblyDiffViewModel` & `TransplantViewModel`: `ScanAsync()`, `ExecuteTransplantAsync()`, `RestoreLastBackupAsync()`를 추가하고 `IsScanning`, `IsTransplanting` 상태 바인딩을 제공해 대용량 디렉터리 비교 및 이식 작업 시 UI 프리징을 방지했습니다.
 
 ---
 

@@ -53,6 +53,25 @@ public class BclTransplantService
         name.IndexOfAny(new[] { '/', '\\', ':' }) < 0 &&
         name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
 
+    private static void EnsureWritable(string path)
+    {
+        if (File.Exists(path))
+        {
+            var attr = File.GetAttributes(path);
+            if ((attr & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(path, attr & ~FileAttributes.ReadOnly);
+        }
+    }
+
+    private static void SafeDelete(string path)
+    {
+        if (File.Exists(path))
+        {
+            EnsureWritable(path);
+            File.Delete(path);
+        }
+    }
+
     public string CreateBackup(string gameManagedPath) => CreateBackup(gameManagedPath, Array.Empty<string>(), Array.Empty<string>());
 
     private string CreateBackup(string gameManagedPath, IEnumerable<string> addedFiles, IEnumerable<string> replacedFiles)
@@ -133,6 +152,7 @@ public class BclTransplantService
             {
                 var destination = Path.Combine(target, name);
                 attempted.Add(destination);
+                EnsureWritable(destination);
                 File.WriteAllBytes(destination, sources[name]);
                 if (!File.ReadAllBytes(destination).SequenceEqual(sources[name]))
                     throw new IOException($"복사 검증 실패: {name}");
@@ -148,8 +168,12 @@ public class BclTransplantService
                 try
                 {
                     var original = originals[destination];
-                    if (original == null) File.Delete(destination);
-                    else File.WriteAllBytes(destination, original);
+                    if (original == null) SafeDelete(destination);
+                    else
+                    {
+                        EnsureWritable(destination);
+                        File.WriteAllBytes(destination, original);
+                    }
                     result.CopiedFiles.Remove(Path.GetFileName(destination));
                 }
                 catch (Exception rollbackError)
@@ -219,8 +243,12 @@ public class BclTransplantService
             {
                 var destination = Path.Combine(target, entry.Key);
                 attempted.Add(destination);
-                if (entry.Value == null) File.Delete(destination);
-                else File.WriteAllBytes(destination, entry.Value);
+                if (entry.Value == null) SafeDelete(destination);
+                else
+                {
+                    EnsureWritable(destination);
+                    File.WriteAllBytes(destination, entry.Value);
+                }
             }
             return true;
         }
@@ -231,8 +259,12 @@ public class BclTransplantService
             {
                 try
                 {
-                    if (originals[destination] is { } bytes) File.WriteAllBytes(destination, bytes);
-                    else File.Delete(destination);
+                    if (originals[destination] is { } bytes)
+                    {
+                        EnsureWritable(destination);
+                        File.WriteAllBytes(destination, bytes);
+                    }
+                    else SafeDelete(destination);
                 }
                 catch (Exception rollbackError) { error += $"\n복원 취소 실패: {rollbackError.Message}"; }
             }

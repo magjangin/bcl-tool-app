@@ -38,7 +38,8 @@ public static class BclAssemblyCatalog
         "System.Text.Encodings.Web.dll", "System.ValueTuple.dll", "System.Collections.Immutable.dll",
         "System.Reflection.Metadata.dll", "System.IO.Pipelines.dll", "System.IO.Hashing.dll",
         "System.Diagnostics.DiagnosticSource.dll", "System.Runtime.dll",
-        "System.Runtime.InteropServices.RuntimeInformation.dll"
+        "System.Runtime.InteropServices.RuntimeInformation.dll", "System.Threading.Channels.dll",
+        "System.Formats.Asn1.dll"
     };
 
     public static bool IsNuGetPackage(string fileName) => NuGetPackages.Contains(fileName);
