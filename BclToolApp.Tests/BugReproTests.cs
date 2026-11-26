@@ -336,8 +336,81 @@ public sealed class BugReproTests : IDisposable
         Assert.EndsWith(marker, tail);
     }
 
+    [Fact]
+    public void ReadOnlyFileTransplantAndRestoreCanSucceed()
+    {
+        var game = Path.Combine(root, "ReadOnlyGame");
+        var donor = Path.Combine(root, "Donor");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(donor);
+
+        Dll(game, "System.Core.dll");
+        var targetFile = Path.Combine(game, "System.Core.dll");
+        File.SetAttributes(targetFile, FileAttributes.ReadOnly);
+
+        Dll(donor, "System.Core.dll");
+
+        var service = new BclTransplantService();
+        var result = service.ExecuteTransplant(donor, game, new[] { "System.Core.dll" }, createBackupFirst: true);
+
+        Assert.True(result.Success);
+        Assert.Empty(result.Errors);
+        Assert.True(File.Exists(targetFile));
+
+        // Restore onto readonly target
+        File.SetAttributes(targetFile, FileAttributes.ReadOnly);
+        bool restored = service.RestoreBackup(result.BackupPath, game, out string error);
+        Assert.True(restored, error);
+    }
+
+    [Fact]
+    public async Task AsyncViewModelScanningAndTransplantWork()
+    {
+        var game = Path.Combine(root, "AsyncGame");
+        var donor = Path.Combine(root, "AsyncDonor");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(donor);
+
+        Dll(game, "mscorlib.dll");
+        Dll(donor, "mscorlib.dll");
+        Dll(donor, "System.Core.dll");
+
+        var diff = new AssemblyDiffViewModel
+        {
+            GameManagedPath = game,
+            DonorBclPath = donor
+        };
+
+        await diff.ScanAsync();
+        Assert.NotEmpty(diff.AllDiffItems);
+        Assert.False(diff.IsScanning);
+
+        var vm = new TransplantViewModel(diff);
+        diff.AllDiffItems.First(x => x.FileName == "System.Core.dll").IsSelectedForTransplant = true;
+
+        await vm.ExecuteTransplantAsync();
+        Assert.False(vm.IsTransplanting);
+        Assert.True(File.Exists(Path.Combine(game, "System.Core.dll")));
+
+        await vm.RestoreLastBackupAsync();
+        Assert.False(vm.IsTransplanting);
+        Assert.False(File.Exists(Path.Combine(game, "System.Core.dll")));
+    }
+
     public void Dispose()
     {
-        try { Directory.Delete(root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        try
+        {
+            if (Directory.Exists(root))
+            {
+                foreach (var f in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+                {
+                    try { File.SetAttributes(f, FileAttributes.Normal); } catch { }
+                }
+                Directory.Delete(root, true);
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 }

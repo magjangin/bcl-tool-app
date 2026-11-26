@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using BclToolApp.Services;
@@ -30,84 +31,112 @@ public partial class TransplantViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasBackup;
 
-    [RelayCommand]
-    private void ExecuteTransplant()
-    {
-        string donorPath = _diffVm.DonorBclPath;
-        string gamePath = _diffVm.GameManagedPath;
+    [ObservableProperty]
+    private bool _isTransplanting;
 
-        if (string.IsNullOrWhiteSpace(donorPath) || string.IsNullOrWhiteSpace(gamePath))
-        {
-            ExecutionLog = "[오류] 게임 Managed 경로와 Donor BCL 경로가 지정되지 않았습니다.";
-            return;
-        }
-
-        var targets = _diffVm.AllDiffItems.Where(x => x.IsSelectedForTransplant && x.CanTransplant).Select(x => x.FileName).ToList();
-        if (targets.Count == 0)
-        {
-            ExecutionLog = "[안내] 선택된 이식 대상 어셈블리가 없습니다. 비교 탭에서 체크박스를 선택하세요.";
-            return;
-        }
-
-        ExecutionLog = $"[진행] {targets.Count}개 어셈블리 이식 작업을 시작합니다...\n";
-
-        var res = _transplantService.ExecuteTransplant(donorPath, gamePath, targets, AutoBackup);
-
-        if (!string.IsNullOrEmpty(res.BackupPath))
-        {
-            LastBackupPath = res.BackupPath;
-            _lastBackupGamePath = Path.GetFullPath(gamePath);
-            HasBackup = true;
-            ExecutionLog += $"[백업 완료] 안전 백업 생성됨 -> {res.BackupPath}\n";
-        }
-        else if (res.Success)
-        {
-            LastBackupPath = string.Empty;
-            _lastBackupGamePath = string.Empty;
-            HasBackup = false;
-            ExecutionLog += "[경고] 백업 없이 이식이 실행되어 이전 백업 복원 링크가 무효화되었습니다.\n";
-        }
-
-        foreach (var w in res.Warnings)
-        {
-            ExecutionLog += $"[경고] {w}\n";
-        }
-
-        foreach (var f in res.CopiedFiles)
-        {
-            ExecutionLog += $"[성공] 복사됨: {f}\n";
-        }
-
-        foreach (var e in res.Errors)
-        {
-            ExecutionLog += $"[실패] {e}\n";
-        }
-
-        ExecutionLog += $"\n[완료 요약] {res.LogSummary}";
-
-        // 작업 후 Diff 갱신
-        _diffVm.ScanCommand.Execute(null);
-    }
+    public bool IsNotTransplanting => !IsTransplanting;
+    partial void OnIsTransplantingChanged(bool value) => OnPropertyChanged(nameof(IsNotTransplanting));
 
     [RelayCommand]
-    private void RestoreLastBackup()
+    public void ExecuteTransplant()
     {
-        if (string.IsNullOrEmpty(LastBackupPath) || !Directory.Exists(LastBackupPath))
+        if (IsTransplanting) return;
+        IsTransplanting = true;
+        try
         {
-            ExecutionLog += "\n[오류] 복원할 백업 폴더를 찾을 수 없습니다.";
-            return;
-        }
+            string donorPath = _diffVm.DonorBclPath;
+            string gamePath = _diffVm.GameManagedPath;
 
-        bool success = _transplantService.RestoreBackup(LastBackupPath, _lastBackupGamePath, out string err);
-        if (success)
-        {
-            ExecutionLog += $"\n[복원 완료] {LastBackupPath} 에서 원래 파일로 성공적으로 복원되었습니다.";
+            if (string.IsNullOrWhiteSpace(donorPath) || string.IsNullOrWhiteSpace(gamePath))
+            {
+                ExecutionLog = "[오류] 게임 Managed 경로와 Donor BCL 경로가 지정되지 않았습니다.";
+                return;
+            }
+
+            var targets = _diffVm.AllDiffItems.Where(x => x.IsSelectedForTransplant && x.CanTransplant).Select(x => x.FileName).ToList();
+            if (targets.Count == 0)
+            {
+                ExecutionLog = "[안내] 선택된 이식 대상 어셈블리가 없습니다. 비교 탭에서 체크박스를 선택하세요.";
+                return;
+            }
+
+            ExecutionLog = $"[진행] {targets.Count}개 어셈블리 이식 작업을 시작합니다...\n";
+
+            var res = _transplantService.ExecuteTransplant(donorPath, gamePath, targets, AutoBackup);
+
+            if (!string.IsNullOrEmpty(res.BackupPath))
+            {
+                LastBackupPath = res.BackupPath;
+                _lastBackupGamePath = Path.GetFullPath(gamePath);
+                HasBackup = true;
+                ExecutionLog += $"[백업 완료] 안전 백업 생성됨 -> {res.BackupPath}\n";
+            }
+            else if (res.Success)
+            {
+                LastBackupPath = string.Empty;
+                _lastBackupGamePath = string.Empty;
+                HasBackup = false;
+                ExecutionLog += "[경고] 백업 없이 이식이 실행되어 이전 백업 복원 링크가 무효화되었습니다.\n";
+            }
+
+            foreach (var w in res.Warnings)
+            {
+                ExecutionLog += $"[경고] {w}\n";
+            }
+
+            foreach (var f in res.CopiedFiles)
+            {
+                ExecutionLog += $"[성공] 복사됨: {f}\n";
+            }
+
+            foreach (var e in res.Errors)
+            {
+                ExecutionLog += $"[실패] {e}\n";
+            }
+
+            ExecutionLog += $"\n[완료 요약] {res.LogSummary}";
+
+            // 작업 후 Diff 갱신
             _diffVm.ScanCommand.Execute(null);
         }
-        else
+        finally
         {
-            ExecutionLog += $"\n[복원 실패] {err}";
+            IsTransplanting = false;
         }
     }
+
+    public Task ExecuteTransplantAsync() => Task.Run(ExecuteTransplant);
+
+    [RelayCommand]
+    public void RestoreLastBackup()
+    {
+        if (IsTransplanting) return;
+        IsTransplanting = true;
+        try
+        {
+            if (string.IsNullOrEmpty(LastBackupPath) || !Directory.Exists(LastBackupPath))
+            {
+                ExecutionLog += "\n[오류] 복원할 백업 폴더를 찾을 수 없습니다.";
+                return;
+            }
+
+            bool success = _transplantService.RestoreBackup(LastBackupPath, _lastBackupGamePath, out string err);
+            if (success)
+            {
+                ExecutionLog += $"\n[복원 완료] {LastBackupPath} 에서 원래 파일로 성공적으로 복원되었습니다.";
+                _diffVm.ScanCommand.Execute(null);
+            }
+            else
+            {
+                ExecutionLog += $"\n[복원 실패] {err}";
+            }
+        }
+        finally
+        {
+            IsTransplanting = false;
+        }
+    }
+
+    public Task RestoreLastBackupAsync() => Task.Run(RestoreLastBackup);
 }
 

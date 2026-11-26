@@ -47,6 +47,12 @@ public partial class AssemblyDiffViewModel : ObservableObject
     private string _statusSummary = "비교할 게임 및 Donor BCL 디렉토리를 지정하세요.";
 
     [ObservableProperty]
+    private bool _isScanning;
+
+    public bool IsNotScanning => !IsScanning;
+    partial void OnIsScanningChanged(bool value) => OnPropertyChanged(nameof(IsNotScanning));
+
+    [ObservableProperty]
     private string _symbolSearchQuery = "System.Linq.Enumerable.Select";
 
     [ObservableProperty]
@@ -128,17 +134,19 @@ public partial class AssemblyDiffViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Scan()
+    public void Scan()
     {
-        InvalidateScan();
-        if (!ResolvePaths(out var error))
-        {
-            StatusSummary = error;
-            return;
-        }
-
+        if (IsScanning) return;
+        IsScanning = true;
         try
         {
+            InvalidateScan();
+            if (!ResolvePaths(out var error))
+            {
+                StatusSummary = error;
+                return;
+            }
+
             var items = _inspectorService.CompareDirectories(GameManagedPath, DonorBclPath);
             AllDiffItems = new ObservableCollection<AssemblyDiffItem>(items);
             ApplyFilter();
@@ -151,7 +159,13 @@ public partial class AssemblyDiffViewModel : ObservableObject
         {
             StatusSummary = $"비교 실패: {ex.Message}";
         }
+        finally
+        {
+            IsScanning = false;
+        }
     }
+
+    public Task ScanAsync() => Task.Run(Scan);
 
     /// <summary>Rewrites both fields to the folder that actually holds the BCL, so pasting a game folder works.</summary>
     private bool ResolvePaths(out string error)
