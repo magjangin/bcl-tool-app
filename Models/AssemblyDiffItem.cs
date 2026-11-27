@@ -51,6 +51,8 @@ public partial class AssemblyDiffItem : ObservableObject
     public long DonorSize { get; set; }
     public bool IsBcl { get; set; }
     public bool IsGameOrEngineCode { get; set; }
+    /// <summary>True if a manual .dll.orig backup exists in the game directory.</summary>
+    public bool HasOrigBackup { get; set; }
     /// <summary>The donor's copy is a more complete BCL than the game's: what the auto-selection checks.</summary>
     public bool IsRecommended { get; set; }
 

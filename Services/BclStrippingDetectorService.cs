@@ -63,6 +63,10 @@ public sealed class BclStrippingDetectorService
         foreach (var group in Probes.GroupBy(p => p.Assembly))
         {
             var path = Path.Combine(managedPath, group.Key + ".dll");
+            if (File.Exists(path + ".orig"))
+            {
+                evidence.Add($"[수동 이식 감지] {group.Key}.dll.orig 원본 백업이 발견되었습니다.");
+            }
             if (!File.Exists(path))
             {
                 missingFile = true;

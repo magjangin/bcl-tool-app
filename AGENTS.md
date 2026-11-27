@@ -1,13 +1,13 @@
 # bcl tool app — 인수인계 문서 (AGENTS.md)
 
-> 작성일 2026-11-15 · 최종 갱신 2026-11-26 (v1.1.0 릴리즈). 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
+> 작성일 2026-11-15 · 최종 갱신 2026-11-27 (v1.2.0 릴리즈). 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
 > 이 문서 작성 시점에 인게임 재검증은 하지 않았다. **"실측"** 표시는 디스크에서 직접 읽은 값, **"미확인"**은 다음 세션에서 확인할 항목이다.
 
 ## 0. 프로젝트 개요
 
-- **무엇인가:** BCL 이식 & 모드 크래시 도우미(Avalonia, net8, v1.1.0). 스트리핑된 Mono BCL을 탐지하고, 도너 게임에서 BCL을 찾아 이식하며, MelonLoader 크래시 로그를 분석. 테스트 `BclToolApp.Tests` (107개 통과, 경고 0개), 문서 `docs/01~`, `STRIPPING_RESULTS.md`.
+- **무엇인가:** BCL 이식 & 모드 크래시 도우미(Avalonia, net8, v1.2.0). 스트리핑된 Mono BCL을 탐지하고, 도너 게임에서 BCL을 찾아 이식하며, MelonLoader 크래시 로그를 분석. 테스트 `BclToolApp.Tests` (111개 통과, 경고 0개), 문서 `docs/01~`, `STRIPPING_RESULTS.md`.
 - **종류:** 게임 모드가 아닌 앱/도구
-- **최근 수정일(파일 기준):** 2026-11-26
+- **최근 수정일(파일 기준):** 2026-11-27
 - **git 원격:** `origin` (`https://github.com/magjangin/bcl-tool-app.git`), `local` (`H:\local-repos\bcl tool app.git`)
 - **최근 커밋:**
   - `4428f3c Add GitHub Sponsors funding configuration`
@@ -123,3 +123,18 @@
 - **빌드 및 품질:**
   - 버전 메타데이터 명시: v1.1.0 (`BclToolApp.csproj`).
   - 신규 회귀 테스트 추가: `ReadOnlyFileTransplantAndRestoreCanSucceed`, `AsyncViewModelScanningAndTransplantWork` (총 107개 테스트 통과, 경고 0개).
+
+## 10. 2026-11-27 v1.2.0 심층 개선 요약
+
+- **다중 백업 히스토리 관리자 (`FindBackups` & `RestoreSelectedBackup`):**
+  - 기존 앱 메모리 기반 단일 백업 한계를 넘어 상위 디렉터리의 `.bcl-backup.json` 메타데이터를 스캔하여 백업 시점/파일 수 목록을 시각화하고 원하는 시점으로 선택 복원 지원.
+- **수동 이식 원본(`.orig`) 감지 지원:**
+  - 사용자가 기존에 남긴 `mscorlib.dll.orig` 등을 자동 감지하여 이력 안내 및 UI에 백업 뱃지 표시.
+- **크래시 로그 진단 확장:**
+  - Mono 런타임 인스턴스 필드 레이아웃 실패(`TypeLoadException: Invalid type ... for instance field ...`) 패턴 추가 분류 지원.
+- **핵심 누락 BCL 선택 지원:**
+  - 게임에 전혀 없는 핵심 BCL(`System.Core.dll` 등)도 원클릭으로 안전하게 자동 선택할 수 있는 `IncludeMissingCriticalBcl` 옵션 제공.
+- **도너 사전 검증 강화:**
+  - `UseAsDonor` 시 mscorlib 누락 및 스트리핑 의심 게임에 대한 실시간 경고 피드백 제공.
+- **테스트 및 품질:**
+  - 4건의 신규 단위/통합 테스트 추가로 총 111개 테스트 전체 통과 (경고 0개).

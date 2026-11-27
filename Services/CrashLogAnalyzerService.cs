@@ -22,6 +22,12 @@ public class CrashLogAnalyzerService
         @"VTable setup of type ['""]?([^'""\s]+)['""]? failed",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
+    // Mono fails to load an instance field if its declared type was stripped or missing:
+    // e.g. "TypeLoadException: Invalid type SomeType for instance field Class:field"
+    private static readonly Regex InvalidFieldTypeRegex = new(
+        @"(?:System\.)?TypeLoadException:\s*Invalid type ['""]?([^'""]+)['""]?\s+for instance field\s+['""]?([^'""]+)['""]?",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+
     private static readonly Regex FileNotFoundRegex = new(
         @"(?:System\.IO\.)?(?:FileNotFoundException|FileLoadException):\s*(?:Could not load file or assembly\s*['""]?([^'""]+)['""]?)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
@@ -115,6 +121,9 @@ public class CrashLogAnalyzerService
 
         var vt = VTableSetupRegex.Match(line);
         if (vt.Success) { matchedRegex = vt; matchedType = "VTableSetup"; return true; }
+
+        var ift = InvalidFieldTypeRegex.Match(line);
+        if (ift.Success) { matchedRegex = ift; matchedType = "InvalidFieldType"; return true; }
 
         var tl = TypeLoadRegex.Match(line);
         if (tl.Success) { matchedRegex = tl; matchedType = "TypeLoadException"; return true; }
@@ -224,6 +233,28 @@ public class CrashLogAnalyzerService
             {
                 // Narrowed by HasBclEvidence below: only System.* types stay transplant candidates.
                 result.Category = CrashCategory.BclStrippedApi;
+            }
+        }
+        else if (matchedType == "InvalidFieldType")
+        {
+            string fieldType = match.Groups[1].Value.Trim();
+            string fieldLocation = match.Groups[2].Value.Trim();
+            result.ExceptionType = "TypeLoadException (Invalid field type)";
+            result.TargetMember = fieldType;
+
+            if (IsGameSpecificMember(fieldType) || IsGameSpecificMember(fieldLocation))
+            {
+                result.Category = CrashCategory.GameCodeStripping;
+                result.Summary = $"게임 전용 필드 타입 스트리핑 감지: {fieldType}";
+                result.DetailedExplanation = $"필드 위치: {fieldLocation}\n{fullLine}";
+                result.Recommendation = "⛔ BCL 이식 대상이 아닙니다!\n• 게임 내부 타입이 스트리핑되어 클래스 구조(인스턴스 필드 레이아웃)를 구성하지 못했습니다.";
+            }
+            else
+            {
+                result.Category = CrashCategory.BclStrippedApi;
+                result.Summary = $"BCL 필드 타입 결손 (TypeLoadException): {fieldType}";
+                result.DetailedExplanation = $"필드({fieldLocation})의 선언 타입({fieldType})을 해석할 수 없습니다.\n{fullLine}";
+                result.Recommendation = "✅ BCL 이식 또는 프로파일 정렬 대상입니다!\n• 호환되는 표준 BCL 어셈블리로 교체하거나 모드로더 의존성 프로파일을 맞추세요.";
             }
         }
         else if (matchedType == "FileNotFoundException")
