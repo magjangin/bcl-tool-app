@@ -32,6 +32,60 @@ public class BclTransplantService
         public List<string> ReplacedFiles { get; set; } = new();
     }
 
+    public class BackupEntry
+    {
+        public string BackupPath { get; set; } = string.Empty;
+        public string FolderName => Path.GetFileName(BackupPath);
+        public DateTime CreatedAt { get; set; }
+        public int FileCount { get; set; }
+        public int ReplacedCount { get; set; }
+        public int AddedCount { get; set; }
+        public string TargetPath { get; set; } = string.Empty;
+        public string DisplayName => $"{FolderName} ({CreatedAt:yyyy-MM-dd HH:mm:ss}) · 파일 {FileCount}개";
+    }
+
+    public List<BackupEntry> FindBackups(string gameManagedPath)
+    {
+        var entries = new List<BackupEntry>();
+        if (string.IsNullOrWhiteSpace(gameManagedPath)) return entries;
+        try
+        {
+            var target = Normalize(gameManagedPath);
+            if (!Directory.Exists(target)) return entries;
+            var parent = Directory.GetParent(target)?.FullName;
+            if (parent == null || !Directory.Exists(parent)) return entries;
+
+            var dirName = Path.GetFileName(target);
+            var prefix = $"{dirName}_Backup_";
+            foreach (var dir in Directory.GetDirectories(parent, $"{prefix}*"))
+            {
+                var manifestFile = Path.Combine(dir, ManifestName);
+                if (!File.Exists(manifestFile)) continue;
+                try
+                {
+                    var text = File.ReadAllText(manifestFile);
+                    var manifest = JsonSerializer.Deserialize<BackupManifest>(text);
+                    if (manifest == null) continue;
+                    if (!string.Equals(Normalize(manifest.TargetPath), target, PathComparison)) continue;
+
+                    var info = new DirectoryInfo(dir);
+                    entries.Add(new BackupEntry
+                    {
+                        BackupPath = dir,
+                        CreatedAt = info.CreationTime,
+                        FileCount = manifest.Files?.Count ?? 0,
+                        ReplacedCount = manifest.ReplacedFiles?.Count ?? 0,
+                        AddedCount = manifest.AddedFiles?.Count ?? 0,
+                        TargetPath = manifest.TargetPath
+                    });
+                }
+                catch { }
+            }
+        }
+        catch { }
+        return entries.OrderByDescending(e => e.CreatedAt).ToList();
+    }
+
     private static string Normalize(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
     private static string Hash(string path)
     {

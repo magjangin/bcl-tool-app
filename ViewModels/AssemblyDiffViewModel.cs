@@ -43,6 +43,10 @@ public partial class AssemblyDiffViewModel : ObservableObject
     [ObservableProperty]
     private bool _filterOnlyBcl = true;
 
+    /// <summary>Optionally also select critical BCLs (e.g. System.Core.dll) that are completely missing from the target game.</summary>
+    [ObservableProperty]
+    private bool _includeMissingCriticalBcl;
+
     [ObservableProperty]
     private string _statusSummary = "비교할 게임 및 Donor BCL 디렉토리를 지정하세요.";
 
@@ -183,9 +187,12 @@ public partial class AssemblyDiffViewModel : ObservableObject
 
     /// <summary>Checks exactly the BCL files whose donor copy is more complete than the game's.</summary>
     [RelayCommand]
-    private void SelectRecommended()
+    public void SelectRecommended()
     {
-        foreach (var item in AllDiffItems) item.IsSelectedForTransplant = item.IsRecommended && item.CanTransplant;
+        foreach (var item in AllDiffItems)
+            item.IsSelectedForTransplant = item.CanTransplant &&
+                (item.IsRecommended || (IncludeMissingCriticalBcl && item.IsCriticalBcl && item.Status == AssemblyDiffStatus.MissingInGame));
+
         int selected = AllDiffItems.Count(x => x.IsSelectedForTransplant);
         var missingCritical = AllDiffItems
             .Where(x => x.Status == AssemblyDiffStatus.MissingInGame && x.IsCriticalBcl)
@@ -193,7 +200,9 @@ public partial class AssemblyDiffViewModel : ObservableObject
         StatusSummary = selected == 0
             ? "권장할 BCL이 없습니다. 도너 쪽이 더 온전한 BCL 파일이 없습니다."
             : $"이식 대상 {selected}개를 자동 선택했습니다: {string.Join(", ", AllDiffItems.Where(x => x.IsSelectedForTransplant).Select(x => x.FileName))}. [3. 안전 이식] 탭에서 실행하세요." +
-              (missingCritical.Length > 0 ? $"\n게임에 없는 핵심 BCL {missingCritical.Length}개는 선택하지 않았습니다(모드가 필요로 하면 직접 체크): {string.Join(", ", missingCritical)}" : string.Empty);
+              (missingCritical.Length > 0 && !IncludeMissingCriticalBcl
+                ? $"\n게임에 없는 핵심 BCL {missingCritical.Length}개는 선택하지 않았습니다(옵션을 켜거나 직접 체크): {string.Join(", ", missingCritical)}"
+                : string.Empty);
     }
 
     partial void OnGameManagedPathChanged(string value)

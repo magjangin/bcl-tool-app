@@ -129,7 +129,19 @@ public partial class GameDiscoveryViewModel : ObservableObject
     {
         if (!ValidateManaged()) return;
         _diff.DonorBclPath = SelectedGame!.ManagedPath;
-        Status = $"비교용 Donor 지정: {SelectedGame.Name}. 다른 게임의 DLL 호환성은 별도 확인이 필요합니다.";
+        var mscorlib = Path.Combine(SelectedGame.ManagedPath, "mscorlib.dll");
+        if (!File.Exists(mscorlib))
+        {
+            Status = $"비교용 Donor 지정: {SelectedGame.Name} (주의: Managed 폴더에 mscorlib.dll이 없습니다).";
+        }
+        else if (SelectedGame.Stripping.Status == BclStrippingStatus.Suspected)
+        {
+            Status = $"⚠️ 경고: {SelectedGame.Name}은 BCL 스트리핑 의심 게임입니다! 도너로 부적합할 수 있습니다.";
+        }
+        else
+        {
+            Status = $"비교용 Donor 지정: {SelectedGame.Name} ({SelectedGame.Details}).";
+        }
         _navigate(2);
     }
 

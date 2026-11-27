@@ -50,6 +50,7 @@ public class BclAssemblyInspectorService
 
                 if (inGame && File.Exists(gameFilePath))
                 {
+                    item.HasOrigBackup = File.Exists(gameFilePath + ".orig");
                     var (ver, tf) = ReadAssemblyInfo(gameFilePath);
                     item.GameVersion = ver;
                     item.GameTargetFramework = tf;
@@ -117,6 +118,9 @@ public class BclAssemblyInspectorService
                     item.Notes = $"✅ 이식 권장 · 게임 쪽이 {item.DonorSize - item.GameSize:N0}바이트 작습니다 · " + item.Notes;
                 else if (item.IsGameOrEngineCode && item.Status is AssemblyDiffStatus.ContentMismatch or AssemblyDiffStatus.VersionMismatch)
                     item.Notes = "⛔ 게임/엔진 코드 · 이식하면 다른 게임의 코드로 덮어씁니다";
+
+                if (item.HasOrigBackup)
+                    item.Notes = "🔄 .orig 백업 존재 · " + item.Notes;
 
                 items[i] = item;
             });

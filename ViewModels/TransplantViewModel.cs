@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,6 +31,15 @@ public partial class TransplantViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _hasBackup;
+
+    [ObservableProperty]
+    private ObservableCollection<BclTransplantService.BackupEntry> _availableBackups = new();
+
+    [ObservableProperty]
+    private BclTransplantService.BackupEntry? _selectedBackup;
+
+    public bool HasSelectedBackup => SelectedBackup != null;
+    partial void OnSelectedBackupChanged(BclTransplantService.BackupEntry? value) => OnPropertyChanged(nameof(HasSelectedBackup));
 
     [ObservableProperty]
     private bool _isTransplanting;
@@ -96,14 +106,59 @@ public partial class TransplantViewModel : ObservableObject
 
             ExecutionLog += $"\n[완료 요약] {res.LogSummary}";
 
-            // 작업 후 Diff 갱신
+            // 작업 후 Diff 갱신 및 백업 목록 새로고침
             _diffVm.ScanCommand.Execute(null);
+            RefreshBackups();
         }
         finally
         {
             IsTransplanting = false;
         }
     }
+
+    [RelayCommand]
+    public void RefreshBackups()
+    {
+        string gamePath = _diffVm.GameManagedPath;
+        if (string.IsNullOrWhiteSpace(gamePath))
+        {
+            AvailableBackups.Clear();
+            return;
+        }
+
+        var list = _transplantService.FindBackups(gamePath);
+        AvailableBackups = new ObservableCollection<BclTransplantService.BackupEntry>(list);
+        if (AvailableBackups.Count > 0 && SelectedBackup == null)
+            SelectedBackup = AvailableBackups[0];
+    }
+
+    [RelayCommand]
+    public void RestoreSelectedBackup()
+    {
+        if (SelectedBackup == null || !Directory.Exists(SelectedBackup.BackupPath))
+        {
+            ExecutionLog += "\n[오류] 복원할 백업 항목을 목록에서 선택하세요.";
+            return;
+        }
+
+        string target = !string.IsNullOrWhiteSpace(SelectedBackup.TargetPath)
+            ? SelectedBackup.TargetPath
+            : _diffVm.GameManagedPath;
+
+        bool success = _transplantService.RestoreBackup(SelectedBackup.BackupPath, target, out string err);
+        if (success)
+        {
+            ExecutionLog += $"\n[선택 복원 완료] {SelectedBackup.FolderName} 에서 원래 파일로 성공적으로 복원되었습니다.";
+            _diffVm.ScanCommand.Execute(null);
+            RefreshBackups();
+        }
+        else
+        {
+            ExecutionLog += $"\n[선택 복원 실패] {err}";
+        }
+    }
+
+    public Task RestoreSelectedBackupAsync() => Task.Run(RestoreSelectedBackup);
 
     public Task ExecuteTransplantAsync() => Task.Run(ExecuteTransplant);
 

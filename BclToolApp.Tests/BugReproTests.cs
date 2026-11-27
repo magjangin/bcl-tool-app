@@ -397,6 +397,99 @@ public sealed class BugReproTests : IDisposable
         Assert.False(File.Exists(Path.Combine(game, "System.Core.dll")));
     }
 
+    [Fact]
+    public void InvalidFieldTypeExceptionIsDiagnosedCorrectly()
+    {
+        var bclLog = "[MelonLoader] System.TypeLoadException: Invalid type System.Collections.Generic.List`1 for instance field ModClass:items\n" +
+                     "  at ModClass..ctor () [0x00000] in <00000000000000000000000000000000>:0";
+        var bclDiag = analyzer.Analyze(bclLog);
+        Assert.Equal(CrashCategory.BclStrippedApi, bclDiag.Category);
+        Assert.Contains("System.Collections.Generic.List`1", bclDiag.Summary);
+
+        var gameLog = "[MelonLoader] System.TypeLoadException: Invalid type GamePlayerController for instance field GameStage:player\n" +
+                      "  at GameStage..ctor () [0x00000] in <00000000000000000000000000000000>:0";
+        var gameDiag = analyzer.Analyze(gameLog);
+        Assert.Equal(CrashCategory.GameCodeStripping, gameDiag.Category);
+        Assert.False(gameDiag.IsBclTransplantCandidate);
+    }
+
+    [Fact]
+    public void ManualOrigBackupIsDetected()
+    {
+        var game = Path.Combine(root, "OrigGame");
+        Directory.CreateDirectory(game);
+        Dll(game, "mscorlib.dll");
+        File.WriteAllBytes(Path.Combine(game, "mscorlib.dll.orig"), new byte[] { 1, 2, 3 });
+
+        var detector = new BclStrippingDetectorService();
+        var report = detector.InspectManagedDirectory(game);
+        Assert.Contains(report.Evidence, e => e.Contains("[수동 이식 감지]") && e.Contains("mscorlib.dll.orig"));
+
+        var donor = Path.Combine(root, "OrigDonor");
+        Directory.CreateDirectory(donor);
+        Dll(donor, "mscorlib.dll");
+
+        var inspector = new BclAssemblyInspectorService();
+        var diff = inspector.CompareDirectories(game, donor);
+        var item = diff.First(x => x.FileName == "mscorlib.dll");
+        Assert.True(item.HasOrigBackup);
+        Assert.Contains(".orig 백업 존재", item.Notes);
+    }
+
+    [Fact]
+    public void FindBackupsReturnsValidEntries()
+    {
+        var game = Path.Combine(root, "HistoryGame", "Managed");
+        var donor = Path.Combine(root, "HistoryDonor");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(donor);
+
+        Dll(game, "mscorlib.dll");
+        Dll(donor, "mscorlib.dll");
+        Dll(donor, "System.Core.dll");
+
+        var service = new BclTransplantService();
+        var result = service.ExecuteTransplant(donor, game, new[] { "System.Core.dll" }, createBackupFirst: true);
+        Assert.True(result.Success);
+
+        var backups = service.FindBackups(game);
+        Assert.NotEmpty(backups);
+        Assert.Equal(Path.GetFullPath(result.BackupPath), Path.GetFullPath(backups[0].BackupPath));
+        Assert.True(backups[0].FileCount > 0);
+    }
+
+    [Fact]
+    public void IncludeMissingCriticalBclSelectionWorks()
+    {
+        var game = Path.Combine(root, "CriticalGame");
+        var donor = Path.Combine(root, "CriticalDonor");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(donor);
+
+        Dll(game, "mscorlib.dll");
+        Dll(donor, "mscorlib.dll");
+        Dll(donor, "System.Core.dll"); // Critical BCL missing in game
+
+        var diff = new AssemblyDiffViewModel
+        {
+            GameManagedPath = game,
+            DonorBclPath = donor
+        };
+
+        diff.Scan();
+
+        // Default: does not auto-select missing critical
+        diff.IncludeMissingCriticalBcl = false;
+        diff.SelectRecommended();
+        var item = diff.AllDiffItems.First(x => x.FileName == "System.Core.dll");
+        Assert.False(item.IsSelectedForTransplant);
+
+        // With option: selects missing critical
+        diff.IncludeMissingCriticalBcl = true;
+        diff.SelectRecommended();
+        Assert.True(item.IsSelectedForTransplant);
+    }
+
     public void Dispose()
     {
         try

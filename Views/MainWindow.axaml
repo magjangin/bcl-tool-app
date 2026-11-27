@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:BclToolApp.ViewModels"
         xmlns:models="using:BclToolApp.Models"
+        xmlns:services="using:BclToolApp.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="780"
@@ -241,7 +242,9 @@
                                 <CheckBox Content="BCL 어셈블리만 표시" IsChecked="{Binding AssemblyDiff.FilterOnlyBcl}"
                                           Foreground="#BAC2DE" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <CheckBox Content="누락·차이·분석 오류만 표시" IsChecked="{Binding AssemblyDiff.FilterOnlyMissing}"
-                                          Foreground="#BAC2DE" VerticalAlignment="Center"/>
+                                          Foreground="#BAC2DE" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <CheckBox Content="게임에 없는 핵심 BCL도 권장 선택 포함" IsChecked="{Binding AssemblyDiff.IncludeMissingCriticalBcl}"
+                                          Foreground="#F9E2AF" VerticalAlignment="Center"/>
                             </WrapPanel>
                             <TextBlock Text="{Binding AssemblyDiff.StatusSummary}" Foreground="#89B4FA" FontSize="11" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -333,6 +336,23 @@
                                 <Button Grid.Column="4" Content="⏪ 최근 백업으로 롤백 복원" Command="{Binding Transplant.RestoreLastBackupCommand}"
                                         Background="#313244" Foreground="#CDD6F4" Padding="12,8" IsEnabled="{Binding Transplant.HasBackup}"/>
                             </Grid>
+
+                            <!-- Multi-backup history manager -->
+                            <Expander Header="📁 과거 백업 목록 및 시점 복원 (Backup History)" Background="#1E1E2E" Margin="0,4,0,0">
+                                <StackPanel Spacing="6" Margin="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="🔄 백업 목록 새로고침" Command="{Binding Transplant.RefreshBackupsCommand}"
+                                                Background="#313244" Foreground="#CDD6F4" Padding="10,5"/>
+                                        <Button Content="⏪ 선택한 백업 복원" Command="{Binding Transplant.RestoreSelectedBackupCommand}"
+                                                Background="#F38BA8" Foreground="#11111B" FontWeight="Bold" Padding="10,5"
+                                                IsEnabled="{Binding Transplant.HasSelectedBackup}"/>
+                                    </StackPanel>
+                                    <ComboBox ItemsSource="{Binding Transplant.AvailableBackups}"
+                                              SelectedItem="{Binding Transplant.SelectedBackup}"
+                                              DisplayMemberBinding="{Binding DisplayName, DataType=services:BclTransplantService+BackupEntry}"
+                                              PlaceholderText="복원할 과거 백업 시점을 선택하세요..." HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </Border>
 

@@ -1,8 +1,8 @@
 # 05. 알려진 문제 및 개선 로드맵 (Known Issues & Roadmap)
 
-## 1. 해결된 재현 테스트 (12건)
+## 1. 해결된 재현 테스트 (16건)
 
-`BclToolApp.Tests/BugReproTests.cs`에 실제 스팀 라이브러리와 모딩 환경에서 모은 엣지 케이스와 회귀 테스트가 들어 있고, 모두 해결되어 통과합니다. 전체 테스트는 107개이며 모두 통과합니다(2026-11-26, ReadOnly 파일 이식·복원 내구성 및 비동기 ViewModel 테스트 2건 추가 및 경고 0개 달성).
+`BclToolApp.Tests/BugReproTests.cs`에 실제 스팀 라이브러리와 모딩 환경에서 모은 엣지 케이스와 회귀 테스트가 들어 있고, 모두 해결되어 통과합니다. 전체 테스트는 111개이며 모두 통과합니다(2026-11-27, 인스턴스 필드 오류 진단/수동 백업 감지/다중 백업 히스토리/핵심 누락 BCL 선택 등 4건 추가 및 경고 0개 달성).
 
 | 번호 | 테스트 명칭 | 원래 현상 | 해결 방식 |
 |:---:|---|---|---|
@@ -18,6 +18,10 @@
 | **10** | `PlayerLogIsFoundInLocalLow` | 게임 폴더 외부에 있는 `%USERPROFILE%\AppData\LocalLow` 경로의 `Player.log` 미탐색 | `*_Data/app.info`의 회사명/제품명으로 LocalLow 로그 연결 |
 | **11** | `ReadOnlyFileTransplantAndRestoreCanSucceed` | 스팀 무결성 또는 읽기 전용 속성이 걸린 대상 파일 복사·삭제 시 `UnauthorizedAccessException` 크래시 | 대상 파일 쓰기/삭제 전 `EnsureWritable` / `SafeDelete`로 ReadOnly 속성 자동 해제 |
 | **12** | `AsyncViewModelScanningAndTransplantWork` | 대용량 어셈블리 비교 및 이식 작업 시 UI 프리징 및 비동기 상태 누락 | `ScanAsync`, `ExecuteTransplantAsync`, `RestoreLastBackupAsync` 및 상태 바인딩 연동 |
+| **13** | `InvalidFieldTypeExceptionIsDiagnosedCorrectly` | Mono 런타임의 인스턴스 필드 타입 해석 실패(`TypeLoadException: Invalid type ... for instance field ...`) 미분류 | `InvalidFieldTypeRegex` 추가 및 BCL vs 게임 코드 타입 정확 판별 |
+| **14** | `ManualOrigBackupIsDetected` | 과거 수동으로 백업해둔 `.dll.orig` 파일 존재 여부를 알 수 없어 이미 이식된 게임 판별 난항 | 감지 및 비교 서비스에서 `.orig` 존재 여부를 실시간 탐지하고 배지/노트 표시 |
+| **15** | `FindBackupsReturnsValidEntries` | 앱 재시작 후 과거에 생성된 백업 시점 목록 확인 및 선택 복원 불가 | 상위 디렉터리 내 `.bcl-backup.json`을 스캔하는 `FindBackups` 및 시점 선택 복원 구현 |
+| **16** | `IncludeMissingCriticalBclSelectionWorks` | 게임에 전혀 없는 핵심 BCL(`System.Core.dll` 등)이 권장 선택에서 누락 | `IncludeMissingCriticalBcl` 옵션을 통해 대상 게임에 누락된 핵심 BCL도 원클릭 선택 지원 |
 
 ---
 
