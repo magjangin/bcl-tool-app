@@ -6,8 +6,8 @@
 
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.0-purple?logo=avalonia)](https://avaloniaui.net/)
-[![Release](https://img.shields.io/badge/Release-v1.2.0-blue)](https://github.com/magjangin/bcl-tool-app/releases)
-[![Tests](https://img.shields.io/badge/Tests-111%20passed-brightgreen)](#-검증-및-테스트)
+[![Release](https://img.shields.io/badge/Release-v1.3.0-blue)](https://github.com/magjangin/bcl-tool-app/releases)
+[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#-검증-및-테스트)
 
 Unity 게임 모딩(MelonLoader, BepInEx 등) 시 Unity의 **관리 코드 스트리핑(Managed Code Stripping)**으로 인해 발생하는 BCL(Base Class Library: `mscorlib.dll`, `System.Core.dll` 등) 결손 및 모드로더 부트스트랩 실패/크래시를 오프라인에서 안전하게 탐지, 진단, 복구(이식)하는 크로스플랫폼 GUI 데스크톱 도구입니다.
 

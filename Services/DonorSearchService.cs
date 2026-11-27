@@ -255,8 +255,11 @@ public sealed class DonorSearchService
                 foreach (var profile in profiles)
                 {
                     var name = Path.GetFileName(profile);
-                    // *-api folders hold reference assemblies with no IL; they must never reach a game folder.
-                    if (name.EndsWith("-api", StringComparison.OrdinalIgnoreCase)) continue;
+                    // *-api folders hold reference assemblies with no IL; tools/gac folders are not runtime BCLs.
+                    if (name.EndsWith("-api", StringComparison.OrdinalIgnoreCase) ||
+                        name.Equals("gac", StringComparison.OrdinalIgnoreCase) ||
+                        name.StartsWith("xbuild", StringComparison.OrdinalIgnoreCase) ||
+                        name.Equals("monodoc", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!File.Exists(Path.Combine(profile, "mscorlib.dll"))) continue;
                     yield return new Raw($"Unity {(version.Length > 0 ? version : "버전 미확인")} ({runtime}/{name})",
                         Normalize(profile), "Unity 에디터", 1, version, Parse(version));
