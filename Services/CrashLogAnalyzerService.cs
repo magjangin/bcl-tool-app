@@ -9,11 +9,11 @@ namespace BclToolApp.Services;
 public class CrashLogAnalyzerService
 {
     private static readonly Regex MissingMethodRegex = new(
-        @"(?:System\.)?MissingMethodException:\s*(?:Method not found:)?\s*['""]?([^'""]+)['""]?",
+        @"(?:--->\s*|Caused by:\s*)?(?:System\.)?MissingMethodException:\s*(?:Method not found:)?\s*['""]?([^'""]+)['""]?",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     private static readonly Regex TypeLoadRegex = new(
-        @"(?:System\.)?TypeLoadException:\s*(?:Could not resolve type with token [0-9a-fA-F]+ from typeref \(expected (?:class|type) ['""]?([^'""]+)['""]? in assembly ['""]?([^'""]+)['""]?\)|Could not (?:load|resolve) type ['""]?([^'""]+)['""]?\s*(?:from|in) assembly\s*['""]?([^'""]+)['""]?)",
+        @"(?:--->\s*|Caused by:\s*)?(?:System\.)?TypeLoadException:\s*(?:Could not resolve type with token [0-9a-fA-F]+ from typeref \(expected (?:class|type) ['""]?([^'""]+)['""]? in assembly ['""]?([^'""]+)['""]?\)|Could not (?:load|resolve) type ['""]?([^'""]+)['""]?\s*(?:from|in) assembly\s*['""]?([^'""]+)['""]?)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     // Mono cannot build a type whose base or interface lost virtual methods to stripping,
@@ -25,15 +25,15 @@ public class CrashLogAnalyzerService
     // Mono fails to load an instance field if its declared type was stripped or missing:
     // e.g. "TypeLoadException: Invalid type SomeType for instance field Class:field"
     private static readonly Regex InvalidFieldTypeRegex = new(
-        @"(?:System\.)?TypeLoadException:\s*Invalid type ['""]?([^'""]+)['""]?\s+for instance field\s+['""]?([^'""]+)['""]?",
+        @"(?:--->\s*|Caused by:\s*)?(?:System\.)?TypeLoadException:\s*Invalid type ['""]?([^'""]+)['""]?\s+for instance field\s+['""]?([^'""]+)['""]?",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     private static readonly Regex FileNotFoundRegex = new(
-        @"(?:System\.IO\.)?(?:FileNotFoundException|FileLoadException):\s*(?:Could not load file or assembly\s*['""]?([^'""]+)['""]?)",
+        @"(?:--->\s*|Caused by:\s*)?(?:System\.IO\.)?(?:FileNotFoundException|FileLoadException):\s*(?:Could not load file or assembly\s*['""]?([^'""]+)['""]?)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     private static readonly Regex BadImageRegex = new(
-        @"(?:System\.)?BadImageFormatException:\s*([^\r\n]+)",
+        @"(?:--->\s*|Caused by:\s*)?(?:System\.)?BadImageFormatException:\s*([^\r\n]+)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     private static readonly Regex NativeCrashRegex = new(
@@ -41,7 +41,7 @@ public class CrashLogAnalyzerService
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     private static readonly Regex LoaderBootstrapRegex = new(
-        @"\[MelonLoader\]\s*(?:Bootstrap Failure|Failed to load|Hook Failure|Failed to initialize)|\[BepInEx\]\s*Fatal|\[Fatal\s*:\s*BepInEx\]",
+        @"\[MelonLoader\]\s*(?:\[ERROR\]\s*)?(?:Bootstrap Failure|Failed to load|Hook Failure|Failed to initialize)|\[(?:Fatal|Error)\s*:\s*BepInEx\]|\[BepInEx\]\s*(?:Fatal|Error)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
     private static readonly HashSet<string> ExcludedNuGetPackageAssemblies = new(StringComparer.OrdinalIgnoreCase)
@@ -115,6 +115,19 @@ public class CrashLogAnalyzerService
     }
 
     private static bool TryMatchCrashLine(string line, out string matchedType, out Match? matchedRegex)
+    {
+        int innerIndex = line.IndexOf("--->", StringComparison.Ordinal);
+        if (innerIndex >= 0)
+        {
+            string innerLine = line.Substring(innerIndex + 4).Trim();
+            if (TryMatchSingleLine(innerLine, out matchedType, out matchedRegex))
+                return true;
+        }
+
+        return TryMatchSingleLine(line, out matchedType, out matchedRegex);
+    }
+
+    private static bool TryMatchSingleLine(string line, out string matchedType, out Match? matchedRegex)
     {
         var mm = MissingMethodRegex.Match(line);
         if (mm.Success) { matchedRegex = mm; matchedType = "MissingMethodException"; return true; }

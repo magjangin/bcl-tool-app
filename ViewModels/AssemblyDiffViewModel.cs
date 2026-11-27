@@ -231,7 +231,7 @@ public partial class AssemblyDiffViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SearchSymbol()
+    public void SearchSymbol()
     {
         if (SelectedItem == null)
         {
@@ -239,14 +239,10 @@ public partial class AssemblyDiffViewModel : ObservableObject
             return;
         }
 
-        string targetPath = SelectedItem.GameExists
-            ? Path.Combine(GameManagedPath, SelectedItem.FileName)
-            : Path.Combine(DonorBclPath, SelectedItem.FileName);
+        string? gamePath = SelectedItem.GameExists ? Path.Combine(GameManagedPath, SelectedItem.FileName) : null;
+        string? donorPath = SelectedItem.DonorExists ? Path.Combine(DonorBclPath, SelectedItem.FileName) : null;
 
-        var (found, details) = _inspectorService.CheckMemberExistsInAssembly(targetPath, SymbolSearchQuery);
-        SymbolSearchResult = found
-            ? $"[성공] {details}"
-            : $"[미발견/스트리핑] {details}";
+        SymbolSearchResult = _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, SymbolSearchQuery);
     }
 
     /// <summary>Donor-only DLLs are mostly the donor game's own dependencies, so only BCL names are toggled.</summary>

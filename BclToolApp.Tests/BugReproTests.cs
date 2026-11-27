@@ -490,6 +490,99 @@ public sealed class BugReproTests : IDisposable
         Assert.True(item.IsSelectedForTransplant);
     }
 
+    [Fact]
+    public void InnerExceptionInOneLineCrashLogIsExtractedAndDiagnosed()
+    {
+        var line = "[MelonLoader] System.TypeInitializationException: The type initializer for 'MyClass' threw an exception. ---> System.MissingMethodException: Method not found: System.Void System.Span`1.Clear()\n" +
+                   "  at MyClass..cctor () [0x00000] in <00000000000000000000000000000000>:0";
+
+        var diag = analyzer.Analyze(line);
+        Assert.Equal(CrashCategory.BclStrippedApi, diag.Category);
+        Assert.Contains("System.Span`1.Clear", diag.Summary);
+        Assert.True(diag.IsBclTransplantCandidate);
+    }
+
+    [Fact]
+    public void SideBySideSymbolComparisonDetectsStrippingDifference()
+    {
+        var game = Path.Combine(root, "SideGame");
+        var donor = Path.Combine(root, "SideDonor");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(donor);
+
+        Dll(game, "System.Core.dll");
+        Dll(donor, "System.Core.dll");
+
+        var inspector = new BclAssemblyInspectorService();
+
+        // Target: "Example.T.M" exists in both fixture DLLs
+        var bothResult = inspector.CompareMemberBetweenAssemblies(
+            Path.Combine(game, "System.Core.dll"),
+            Path.Combine(donor, "System.Core.dll"),
+            "Example.T.M");
+        Assert.Contains("[양쪽 모두 존재]", bothResult);
+
+        // Target: symbol not in game, but in donor
+        // Create game assembly without the method
+        var strippedGameDll = Path.Combine(game, "mscorlib.dll");
+        using (var asm = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition("Fixture.mscorlib", new Version(4, 0)), "mscorlib.dll", ModuleKind.Dll))
+        {
+            var t = new TypeDefinition("System", "EmptyType", TypeAttributes.Public, asm.MainModule.TypeSystem.Object);
+            asm.MainModule.Types.Add(t);
+            asm.Name.Name = "mscorlib";
+            asm.Write(strippedGameDll);
+        }
+
+        var intactDonorDll = Path.Combine(donor, "mscorlib.dll");
+        using (var asm = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition("Fixture.mscorlib", new Version(4, 0)), "mscorlib.dll", ModuleKind.Dll))
+        {
+            var t = new TypeDefinition("System", "EmptyType", TypeAttributes.Public, asm.MainModule.TypeSystem.Object);
+            asm.MainModule.Types.Add(t);
+            var m = new MethodDefinition("GetPEKind", MethodAttributes.Public | MethodAttributes.Static, asm.MainModule.TypeSystem.Void);
+            m.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+            t.Methods.Add(m);
+            asm.Name.Name = "mscorlib";
+            asm.Write(intactDonorDll);
+        }
+
+        var diffResult = inspector.CompareMemberBetweenAssemblies(strippedGameDll, intactDonorDll, "GetPEKind");
+        Assert.Contains("[스트리핑 확인]", diffResult);
+        Assert.Contains("이식 시 해결 가능", diffResult);
+    }
+
+    [Fact]
+    public void SymbolSearchInspectsPropertiesAndFields()
+    {
+        var folder = Path.Combine(root, "PropTest");
+        Directory.CreateDirectory(folder);
+        var dllPath = Path.Combine(folder, "TestAsm.dll");
+
+        using (var asm = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition("TestAsm", new Version(1, 0)), "TestAsm.dll", ModuleKind.Dll))
+        {
+            var t = new TypeDefinition("MyLib", "Config", TypeAttributes.Public, asm.MainModule.TypeSystem.Object);
+            asm.MainModule.Types.Add(t);
+
+            // Add Field
+            var f = new FieldDefinition("MaxCount", FieldAttributes.Public | FieldAttributes.Static, asm.MainModule.TypeSystem.Int32);
+            t.Fields.Add(f);
+
+            // Add Property
+            var p = new PropertyDefinition("IsEnabled", PropertyAttributes.None, asm.MainModule.TypeSystem.Boolean);
+            t.Properties.Add(p);
+
+            asm.Write(dllPath);
+        }
+
+        var inspector = new BclAssemblyInspectorService();
+        var (fFound, fDetails) = inspector.CheckMemberExistsInAssembly(dllPath, "MaxCount");
+        Assert.True(fFound);
+        Assert.Contains("필드 발견", fDetails);
+
+        var (pFound, pDetails) = inspector.CheckMemberExistsInAssembly(dllPath, "IsEnabled");
+        Assert.True(pFound);
+        Assert.Contains("프로퍼티 발견", pDetails);
+    }
+
     public void Dispose()
     {
         try

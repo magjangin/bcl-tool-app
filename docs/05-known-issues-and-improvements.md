@@ -1,8 +1,8 @@
 # 05. 알려진 문제 및 개선 로드맵 (Known Issues & Roadmap)
 
-## 1. 해결된 재현 테스트 (16건)
+## 1. 해결된 재현 테스트 (19건)
 
-`BclToolApp.Tests/BugReproTests.cs`에 실제 스팀 라이브러리와 모딩 환경에서 모은 엣지 케이스와 회귀 테스트가 들어 있고, 모두 해결되어 통과합니다. 전체 테스트는 111개이며 모두 통과합니다(2026-11-27, 인스턴스 필드 오류 진단/수동 백업 감지/다중 백업 히스토리/핵심 누락 BCL 선택 등 4건 추가 및 경고 0개 달성).
+`BclToolApp.Tests/BugReproTests.cs`에 실제 스팀 라이브러리와 모딩 환경에서 모은 엣지 케이스와 회귀 테스트가 들어 있고, 모두 해결되어 통과합니다. 전체 테스트는 114개이며 모두 통과합니다(2026-11-27 v1.3.0, 이너 익셉션 연쇄 파싱/양방향 심볼 대조/프로퍼티·필드 심볼 검사 등 3건 추가 및 경고 0개 달성).
 
 | 번호 | 테스트 명칭 | 원래 현상 | 해결 방식 |
 |:---:|---|---|---|
@@ -22,6 +22,9 @@
 | **14** | `ManualOrigBackupIsDetected` | 과거 수동으로 백업해둔 `.dll.orig` 파일 존재 여부를 알 수 없어 이미 이식된 게임 판별 난항 | 감지 및 비교 서비스에서 `.orig` 존재 여부를 실시간 탐지하고 배지/노트 표시 |
 | **15** | `FindBackupsReturnsValidEntries` | 앱 재시작 후 과거에 생성된 백업 시점 목록 확인 및 선택 복원 불가 | 상위 디렉터리 내 `.bcl-backup.json`을 스캔하는 `FindBackups` 및 시점 선택 복원 구현 |
 | **16** | `IncludeMissingCriticalBclSelectionWorks` | 게임에 전혀 없는 핵심 BCL(`System.Core.dll` 등)이 권장 선택에서 누락 | `IncludeMissingCriticalBcl` 옵션을 통해 대상 게임에 누락된 핵심 BCL도 원클릭 선택 지원 |
+| **17** | `InnerExceptionInOneLineCrashLogIsExtractedAndDiagnosed` | 단일 행 래퍼 예외(`TypeInitializationException ---> MissingMethodException`)에서 원인 BCL 결손 미추출 | `TryMatchCrashLine`에서 `--->` 이너 익셉션 우선 추출 및 정규식 확장 |
+| **18** | `SideBySideSymbolComparisonDetectsStrippingDifference` | 게임 어셈블리만 검사하여 도너에 심볼이 실제로 존재하는지 대조 불가 | `CompareMemberBetweenAssemblies`로 양쪽 동시 검사 및 스트리핑 해결 가능 여부 진단 |
+| **19** | `SymbolSearchInspectsPropertiesAndFields` | 심볼 검색이 메서드만 대조하여 프로퍼티/필드/이벤트 스트리핑 검사 불가 | `type.Properties`, `type.Fields`, `type.Events` 전수 대조 및 `::` 정규화 |
 
 ---
 

@@ -1,11 +1,11 @@
 # bcl tool app — 인수인계 문서 (AGENTS.md)
 
-> 작성일 2026-11-15 · 최종 갱신 2026-11-27 (v1.2.0 릴리즈). 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
+> 작성일 2026-11-15 · 최종 갱신 2026-11-27 (v1.3.0 릴리즈). 폴더의 코드·프로젝트 파일·기존 문서와 실제 게임 설치 폴더(Steam `.acf`, `UnityPlayer.dll`, `MelonLoader.dll`)를 읽어 정리했다.
 > 이 문서 작성 시점에 인게임 재검증은 하지 않았다. **"실측"** 표시는 디스크에서 직접 읽은 값, **"미확인"**은 다음 세션에서 확인할 항목이다.
 
 ## 0. 프로젝트 개요
 
-- **무엇인가:** BCL 이식 & 모드 크래시 도우미(Avalonia, net8, v1.2.0). 스트리핑된 Mono BCL을 탐지하고, 도너 게임에서 BCL을 찾아 이식하며, MelonLoader 크래시 로그를 분석. 테스트 `BclToolApp.Tests` (111개 통과, 경고 0개), 문서 `docs/01~`, `STRIPPING_RESULTS.md`.
+- **무엇인가:** BCL 이식 & 모드 크래시 도우미(Avalonia, net8, v1.3.0). 스트리핑된 Mono BCL을 탐지하고, 도너 게임에서 BCL을 찾아 이식하며, MelonLoader 크래시 로그를 분석. 테스트 `BclToolApp.Tests` (114개 통과, 경고 0개), 문서 `docs/01~`, `STRIPPING_RESULTS.md`.
 - **종류:** 게임 모드가 아닌 앱/도구
 - **최근 수정일(파일 기준):** 2026-11-27
 - **git 원격:** `origin` (`https://github.com/magjangin/bcl-tool-app.git`), `local` (`H:\local-repos\bcl tool app.git`)
@@ -138,3 +138,16 @@
   - `UseAsDonor` 시 mscorlib 누락 및 스트리핑 의심 게임에 대한 실시간 경고 피드백 제공.
 - **테스트 및 품질:**
   - 4건의 신규 단위/통합 테스트 추가로 총 111개 테스트 전체 통과 (경고 0개).
+
+## 11. 2026-11-27 v1.3.0 심층 추론 및 전문가 기능 강화 요약
+
+- **양방향 심볼 대조 검사 (Side-by-Side Symbol Comparison):**
+  - 게임과 도너 어셈블리를 동시에 검사하여 `게임: ❌ 미발견 | 도너: ✅ 발견됨 (이식 시 해결 가능)` 형태로 결정적 스트리핑 결손 진단 피드백 제공.
+- **심볼 검사 대상 멤버 확장:**
+  - 타입/메서드뿐만 아니라 프로퍼티(`Properties`), 필드(`Fields`), 이벤트(`Events`)까지 전수 대조 지원. `::` 구분자 및 네스티드 타입 정규화.
+- **이너 익셉션 연쇄 파싱 (`--->`):**
+  - `TypeInitializationException` / `TargetInvocationException` 등의 래퍼 예외 한 줄 내에 포함된 실제 BCL 원인 예외(`MissingMethodException` 등)를 직접 추출하여 정밀 진단.
+- **도너 비-런타임 에디터 프로파일 필터링:**
+  - Unity Editor 내 `gac`, `xbuild`, `monodoc` 등 불완전한 도구 폴더를 도너 후보에서 사전 차단.
+- **테스트 및 릴리즈:**
+  - 총 114개 테스트 전체 통과 (경고 0개), `bin/Publish/v1.3.0/` 산출물 생성.

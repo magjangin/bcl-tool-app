@@ -137,8 +137,8 @@ public class BclAssemblyInspectorService
     public (bool Found, string Details) CheckMemberExistsInAssembly(string assemblyPath, string searchTarget)
     {
         if (string.IsNullOrWhiteSpace(searchTarget))
-            return (false, "검사할 타입 또는 메서드 이름을 입력하세요.");
-        searchTarget = searchTarget.Trim().Replace('+', '/');
+            return (false, "검사할 타입 또는 멤버(메서드/프로퍼티/필드) 이름을 입력하세요.");
+        searchTarget = searchTarget.Trim().Replace('+', '/').Replace("::", ".");
         if (!File.Exists(assemblyPath))
         {
             return (false, "어셈블리 파일이 존재하지 않습니다.");
@@ -153,19 +153,56 @@ public class BclAssemblyInspectorService
             {
                 foreach (var type in module.GetTypes())
                 {
-                    if (type.FullName.Equals(searchTarget, StringComparison.OrdinalIgnoreCase))
+                    string typeFullName = type.FullName.Replace('+', '/');
+                    if (typeFullName.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
+                        type.Name.Equals(searchTarget, StringComparison.OrdinalIgnoreCase))
                     {
-                        return (true, $"타입 발견: {type.FullName} (메서드 수: {type.Methods.Count})");
+                        return (true, $"타입 발견: {type.FullName} (메서드: {type.Methods.Count}, 프로퍼티: {type.Properties.Count}, 필드: {type.Fields.Count})");
                     }
 
+                    // 1. Methods
                     foreach (var method in type.Methods)
                     {
-                        string methodFull = $"{type.FullName}.{method.Name}";
+                        string methodFull = $"{typeFullName}.{method.Name}";
+                        string methodCleanFull = method.FullName.Replace("::", ".").Replace('+', '/');
                         if (methodFull.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
-                            method.FullName.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
+                            methodCleanFull.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
                             method.Name.Equals(searchTarget, StringComparison.OrdinalIgnoreCase))
                         {
                             return (true, $"메서드 발견: {method.FullName}");
+                        }
+                    }
+
+                    // 2. Properties
+                    foreach (var prop in type.Properties)
+                    {
+                        string propFull = $"{typeFullName}.{prop.Name}";
+                        if (propFull.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
+                            prop.Name.Equals(searchTarget, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return (true, $"프로퍼티 발견: {prop.PropertyType.FullName} {type.FullName}.{prop.Name}");
+                        }
+                    }
+
+                    // 3. Fields
+                    foreach (var field in type.Fields)
+                    {
+                        string fieldFull = $"{typeFullName}.{field.Name}";
+                        if (fieldFull.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
+                            field.Name.Equals(searchTarget, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return (true, $"필드 발견: {field.FieldType.FullName} {type.FullName}.{field.Name}");
+                        }
+                    }
+
+                    // 4. Events
+                    foreach (var evt in type.Events)
+                    {
+                        string evtFull = $"{typeFullName}.{evt.Name}";
+                        if (evtFull.Equals(searchTarget, StringComparison.OrdinalIgnoreCase) ||
+                            evt.Name.Equals(searchTarget, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return (true, $"이벤트 발견: {evt.EventType.FullName} {type.FullName}.{evt.Name}");
                         }
                     }
                 }
@@ -177,6 +214,38 @@ public class BclAssemblyInspectorService
         {
             return (false, $"어셈블리 분석 중 오류: {ex.Message}");
         }
+    }
+
+    public string CompareMemberBetweenAssemblies(string? gamePath, string? donorPath, string searchTarget)
+    {
+        bool hasGame = !string.IsNullOrWhiteSpace(gamePath) && File.Exists(gamePath);
+        bool hasDonor = !string.IsNullOrWhiteSpace(donorPath) && File.Exists(donorPath);
+
+        if (!hasGame && !hasDonor) return "검사할 어셈블리 파일이 양쪽 모두 존재하지 않습니다.";
+
+        var (gameFound, gameDetails) = hasGame ? CheckMemberExistsInAssembly(gamePath!, searchTarget) : (false, "파일 없음");
+        var (donorFound, donorDetails) = hasDonor ? CheckMemberExistsInAssembly(donorPath!, searchTarget) : (false, "파일 없음");
+
+        if (hasGame && hasDonor)
+        {
+            if (!gameFound && donorFound)
+            {
+                return $"🔥 [스트리핑 확인] 게임: ❌ 미발견 | 도너: ✅ 발견됨! (이식 시 해결 가능)\n• {donorDetails}";
+            }
+            if (gameFound && donorFound)
+            {
+                return $"✅ [양쪽 모두 존재] 게임과 도너에 모두 정상 포함되어 있습니다.\n• 게임: {gameDetails}\n• 도너: {donorDetails}";
+            }
+            if (gameFound && !donorFound)
+            {
+                return $"⚠️ [도너에 없음] 게임에는 존재하지만 도너에는 심볼이 없습니다.\n• 게임: {gameDetails}";
+            }
+            return $"❌ [양쪽 모두 미발견] 대상 게임과 도너 모두 해당 심볼이 없습니다(타 어셈블리 또는 오타 확인 필요).";
+        }
+
+        return hasGame
+            ? (gameFound ? $"[게임 파일] ✅ {gameDetails}" : $"[게임 파일] ❌ {gameDetails}")
+            : (donorFound ? $"[도너 파일] ✅ {donorDetails}" : $"[도너 파일] ❌ {donorDetails}");
     }
 
     private static (string Version, string TargetFramework) ReadAssemblyInfo(string filePath)
