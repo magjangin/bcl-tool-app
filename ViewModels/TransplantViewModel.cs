@@ -158,8 +158,6 @@ public partial class TransplantViewModel : ObservableObject
         }
     }
 
-    public Task RestoreSelectedBackupAsync() => Task.Run(RestoreSelectedBackup);
-
     public Task ExecuteTransplantAsync() => Task.Run(ExecuteTransplant);
 
     [RelayCommand]
