@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -79,10 +80,10 @@ public class BclTransplantService
                         TargetPath = manifest.TargetPath
                     });
                 }
-                catch { }
+                catch (Exception ex) { Debug.WriteLine($"[BclTransplant] 백업 매니페스트 읽기 실패 ({manifestFile}): {ex.Message}"); }
             }
         }
-        catch { }
+        catch (Exception ex) { Debug.WriteLine($"[BclTransplant] 백업 목록 조회 실패: {ex.Message}"); }
         return entries.OrderByDescending(e => e.CreatedAt).ToList();
     }
 

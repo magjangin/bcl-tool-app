@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using BclToolApp.Models;
@@ -404,7 +405,7 @@ public class CrashLogAnalyzerService
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Debug.WriteLine($"[CrashLogAnalyzer] mscorlib 버전 확인 실패: {ex.Message}"); }
     }
 
     private static string ExtractContext(string[] lines, int start, int end)
