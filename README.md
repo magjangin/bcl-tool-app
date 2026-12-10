@@ -5,7 +5,7 @@
 # BCL Porting & Mod Crash Assistant (BCL Tool App)
 
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
-[![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.0-purple?logo=avalonia)](https://avaloniaui.net/)
+[![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.2-purple?logo=avalonia)](https://avaloniaui.net/)
 [![Release](https://img.shields.io/badge/Release-v1.3.0-blue)](https://github.com/magjangin/bcl-tool-app/releases)
 [![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#-검증-및-테스트)
 
