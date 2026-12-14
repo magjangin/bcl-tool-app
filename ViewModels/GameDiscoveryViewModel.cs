@@ -40,10 +40,34 @@ public partial class GameDiscoveryViewModel : ObservableObject
     [ObservableProperty] private string _status = "Steam 자동 검색 또는 게임/라이브러리 폴더 경로를 입력하세요.";
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _onlySuspected = true;
+    private CancellationTokenSource? _searchDebounceCts;
     partial void OnOnlySuspectedChanged(bool value) => ApplyFilter();
     public bool IsIdle => !IsBusy;
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsIdle));
-    partial void OnSearchQueryChanged(string value) => ApplyFilter();
+    partial void OnSearchQueryChanged(string value) => DebounceApplyFilter(value);
+
+    private async void DebounceApplyFilter(string query)
+    {
+        _searchDebounceCts?.Cancel();
+        _searchDebounceCts?.Dispose();
+        _searchDebounceCts = null;
+
+        if (_games.Length < 100 || SynchronizationContext.Current is null || string.IsNullOrWhiteSpace(query))
+        {
+            ApplyFilter();
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _searchDebounceCts = cts;
+        try
+        {
+            await Task.Delay(120, cts.Token);
+            if (!cts.IsCancellationRequested)
+                ApplyFilter();
+        }
+        catch (OperationCanceledException) { }
+    }
 
     private void ApplyFilter()
     {
@@ -73,6 +97,7 @@ public partial class GameDiscoveryViewModel : ObservableObject
                 MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8),
                 CancellationToken = cancellationToken
             };
+            int batchIdx = 0;
             foreach (var batch in _games.Chunk(24))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -87,7 +112,9 @@ public partial class GameDiscoveryViewModel : ObservableObject
                 }, cancellationToken);
                 for (int i = 0; i < batch.Length; i++) batch[i].Stripping = reports[i];
                 completed += batch.Length;
-                ApplyFilter();
+                batchIdx++;
+                if (batchIdx % 4 == 0 || completed >= _games.Length)
+                    ApplyFilter();
                 Status = $"BCL 검사 {completed}/{_games.Length} · 스트리핑 의심 {_games.Count(g => g.Stripping.Status == BclStrippingStatus.Suspected)}개 · 파일 누락 {_games.Count(g => g.Stripping.Status == BclStrippingStatus.MissingFiles)}개";
             }
             Status = $"검사 완료 · Unity {_games.Length}개 / 스트리핑 의심 {_games.Count(g => g.Stripping.Status == BclStrippingStatus.Suspected)}개 / BCL 파일 누락 {_games.Count(g => g.Stripping.Status == BclStrippingStatus.MissingFiles)}개 / 판정 보류 {_games.Count(g => g.Stripping.Status == BclStrippingStatus.Inconclusive)}개" +

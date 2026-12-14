@@ -124,7 +124,7 @@ public partial class AssemblyDiffViewModel : ObservableObject
                 SelectedDonorCandidate = best;
                 DonorSearchStatus = $"도너 자동 지정: {best.Name} ({best.Reason}) · 후보 {result.Candidates.Count}개\n대상: {result.Target.Display}{notes}";
                 // Finish the job: compare against the donor and check the files that need replacing.
-                Scan();
+                await ScanAsync();
                 if (AllDiffItems.Count > 0) SelectRecommended();
             }
             else
@@ -169,7 +169,38 @@ public partial class AssemblyDiffViewModel : ObservableObject
         }
     }
 
-    public Task ScanAsync() => Task.Run(Scan);
+    public async Task ScanAsync()
+    {
+        if (IsScanning) return;
+        IsScanning = true;
+        try
+        {
+            InvalidateScan();
+            if (!ResolvePaths(out var error))
+            {
+                StatusSummary = error;
+                return;
+            }
+
+            var gamePath = GameManagedPath;
+            var donorPath = DonorBclPath;
+            var items = await Task.Run(() => _inspectorService.CompareDirectories(gamePath, donorPath));
+            AllDiffItems = new ObservableCollection<AssemblyDiffItem>(items);
+            ApplyFilter();
+
+            int missingCount = items.Count(x => x.Status == AssemblyDiffStatus.MissingInGame);
+            int mismatchCount = items.Count(x => x.Status == AssemblyDiffStatus.VersionMismatch);
+            StatusSummary = $"총 {items.Count}개 어셈블리 검사 완료 (누락: {missingCount}개, 버전불일치: {mismatchCount}개, 내용차이: {items.Count(x => x.Status == AssemblyDiffStatus.ContentMismatch)}개, 분석불가: {items.Count(x => x.Status == AssemblyDiffStatus.InvalidAssembly)}개)";
+        }
+        catch (Exception ex)
+        {
+            StatusSummary = $"비교 실패: {ex.Message}";
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+    }
 
     /// <summary>Rewrites both fields to the folder that actually holds the BCL, so pasting a game folder works.</summary>
     private bool ResolvePaths(out string error)
@@ -231,7 +262,7 @@ public partial class AssemblyDiffViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void SearchSymbol()
+    public async Task SearchSymbolAsync()
     {
         if (SelectedItem == null)
         {
@@ -239,10 +270,13 @@ public partial class AssemblyDiffViewModel : ObservableObject
             return;
         }
 
-        string? gamePath = SelectedItem.GameExists ? Path.Combine(GameManagedPath, SelectedItem.FileName) : null;
-        string? donorPath = SelectedItem.DonorExists ? Path.Combine(DonorBclPath, SelectedItem.FileName) : null;
+        var item = SelectedItem;
+        var query = SymbolSearchQuery;
+        string? gamePath = item.GameExists ? Path.Combine(GameManagedPath, item.FileName) : null;
+        string? donorPath = item.DonorExists ? Path.Combine(DonorBclPath, item.FileName) : null;
 
-        SymbolSearchResult = _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, SymbolSearchQuery);
+        SymbolSearchResult = "심볼 분석 중...";
+        SymbolSearchResult = await Task.Run(() => _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, query));
     }
 
     /// <summary>Donor-only DLLs are mostly the donor game's own dependencies, so only BCL names are toggled.</summary>

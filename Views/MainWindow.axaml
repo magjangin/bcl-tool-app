@@ -252,9 +252,10 @@
 
                     <!-- Assembly List -->
                     <Border Grid.Row="1" Background="#181825" CornerRadius="8" BorderBrush="#313244" BorderThickness="1" Padding="8">
-                        <ScrollViewer>
-                            <ListBox ItemsSource="{Binding AssemblyDiff.FilteredDiffItems}" SelectedItem="{Binding AssemblyDiff.SelectedItem}">
-                                <ListBox.ItemTemplate>
+                        <ListBox ItemsSource="{Binding AssemblyDiff.FilteredDiffItems}"
+                                 SelectedItem="{Binding AssemblyDiff.SelectedItem}"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
                                     <DataTemplate DataType="models:AssemblyDiffItem">
                                         <Border Margin="0,2,0,2" Padding="10,8" Background="#1E1E2E" CornerRadius="6" BorderBrush="#313244" BorderThickness="1">
                                             <Grid ColumnDefinitions="30,220,130,130,160,*">
@@ -290,9 +291,8 @@
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </ScrollViewer>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </Border>
 
                     <!-- Bottom: Deep Symbol Inspector via Mono.Cecil -->
