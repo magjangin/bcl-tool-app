@@ -1,3 +1,5 @@
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
 <p align="center">
   <img src="Assets/app-icon.png" width="128" height="128" alt="BCL Tool App Logo" />
 </p>
