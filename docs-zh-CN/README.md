@@ -1,4 +1,4 @@
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+[한국어](../docs/README.md) · [English](../docs-en/README.md) · [日本語](../docs-ja/README.md) · [简体中文](../docs-zh-CN/README.md)
 
 > 本文档为韩语原版的翻译。
 
@@ -10,22 +10,22 @@
 
 ## 📚 文档目录 (Table of Contents)
 
-1. [**01. 工具概述与架构 (Tool Overview & Architecture)**](./01-tool-overview-and-architecture.zh-CN.md)
+1. [**01. 工具概述与架构 (Tool Overview & Architecture)**](./01-tool-overview-and-architecture.md)
    - 应用结构与技术栈（.NET 8、Avalonia UI、Mono.Cecil）
    - 4 大核心模块（检测、诊断、比较、移植）详细设计
-2. [**02. MelonLoader BCL 裁剪指南 (MelonLoader BCL Stripping Guide)**](./02-melonloader-bcl-stripping-guide.zh-CN.md)
+2. [**02. MelonLoader BCL 裁剪指南 (MelonLoader BCL Stripping Guide)**](./02-melonloader-bcl-stripping-guide.md)
    - Unity Managed Code Stripping 原理
    - MelonLoader 引导及模组加载时的 BCL 缺失机制
    - 供体 BCL 选择标准与安全移植实战工作流
-3. [**03. 崩溃日志诊断模式 (Crash Diagnosis & Patterns)**](./03-crash-diagnosis-and-patterns.zh-CN.md)
+3. [**03. 崩溃日志诊断模式 (Crash Diagnosis & Patterns)**](./03-crash-diagnosis-and-patterns.md)
    - `MissingMethodException`、`TypeLoadException`、`FileNotFoundException` 判定标准
    - 区分 BCL 缺失与游戏自身代码（`Assembly-CSharp`）裁剪的方法
    - MelonLoader 最新日志模式与原生崩溃处理
-4. [**04. 安全备份与完整性校验 (Safety, Backup & Integrity)**](./04-safety-backup-and-integrity.zh-CN.md)
+4. [**04. 安全备份与完整性校验 (Safety, Backup & Integrity)**](./04-safety-backup-and-integrity.md)
    - `.bcl-backup.json` 清单结构
    - SHA-256 哈希校验与磁盘链接（Junction/Symlink）防护
    - 移植失败时的自动回滚与原状恢复机制
-5. [**05. 已知问题与改进路线图 (Known Issues & Roadmap)**](./05-known-issues-and-improvements.zh-CN.md)
+5. [**05. 已知问题与改进路线图 (Known Issues & Roadmap)**](./05-known-issues-and-improvements.md)
    - 已解决的复现测试与 2026-09-24 检查中发现的遗留问题
    - 异步 I/O 迁移、FolderPicker UI、多备份管理器等改进路线图
 

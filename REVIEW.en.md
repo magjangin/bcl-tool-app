@@ -6,7 +6,7 @@
 
 Review Date: 2026-09-09
 
-> This is a snapshot record as of 2026-09-09. The project was subsequently moved to a Git repository and underwent continuous inspection and improvements (v1.3.0 release, bidirectional symbol comparison, inner-exception parsing, multi-backup history, `.orig` detection), increasing the test suite to 114 tests. See [README](README.en.md) and [05. Known Issues](docs/05-known-issues-and-improvements.en.md) for current status and remaining issues.
+> This is a snapshot record as of 2026-09-09. The project was subsequently moved to a Git repository and underwent continuous inspection and improvements (v1.3.0 release, bidirectional symbol comparison, inner-exception parsing, multi-backup history, `.orig` detection), increasing the test suite to 114 tests. See [README](README.en.md) and [05. Known Issues](docs-en/05-known-issues-and-improvements.md) for current status and remaining issues.
 
 ## Review Scope
 

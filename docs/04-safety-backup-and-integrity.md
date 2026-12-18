@@ -1,4 +1,4 @@
-[한국어](04-safety-backup-and-integrity.md) · [English](04-safety-backup-and-integrity.en.md) · [日本語](04-safety-backup-and-integrity.ja.md) · [简体中文](04-safety-backup-and-integrity.zh-CN.md)
+[한국어](../docs/04-safety-backup-and-integrity.md) · [English](../docs-en/04-safety-backup-and-integrity.md) · [日本語](../docs-ja/04-safety-backup-and-integrity.md) · [简体中文](../docs-zh-CN/04-safety-backup-and-integrity.md)
 
 # 04. 안전 백업 및 무결성 검증 (Safety, Backup & Integrity)
 

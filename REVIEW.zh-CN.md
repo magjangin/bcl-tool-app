@@ -6,7 +6,7 @@
 
 审查日期：2026-09-09
 
-> 本文为截至 2026-09-09 的记录。此后项目迁入 Git 仓库并经过持续检查与改进（v1.3.0 发布、双向符号对照、内部异常解析、多备份历史、`.orig` 检测），测试数量增至 114 个。当前状态与遗留问题请见 [README](README.zh-CN.md) 与 [05. 已知问题](docs/05-known-issues-and-improvements.zh-CN.md)。
+> 本文为截至 2026-09-09 的记录。此后项目迁入 Git 仓库并经过持续检查与改进（v1.3.0 发布、双向符号对照、内部异常解析、多备份历史、`.orig` 检测），测试数量增至 114 个。当前状态与遗留问题请见 [README](README.zh-CN.md) 与 [05. 已知问题](docs-zh-CN/05-known-issues-and-improvements.md)。
 
 ## 审查范围
 

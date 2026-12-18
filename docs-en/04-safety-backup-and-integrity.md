@@ -1,4 +1,4 @@
-[한국어](04-safety-backup-and-integrity.md) · [English](04-safety-backup-and-integrity.en.md) · [日本語](04-safety-backup-and-integrity.ja.md) · [简体中文](04-safety-backup-and-integrity.zh-CN.md)
+[한국어](../docs/04-safety-backup-and-integrity.md) · [English](../docs-en/04-safety-backup-and-integrity.md) · [日本語](../docs-ja/04-safety-backup-and-integrity.md) · [简体中文](../docs-zh-CN/04-safety-backup-and-integrity.md)
 
 > This is a translation of the Korean document.
 
@@ -48,7 +48,7 @@ Backups are created in the parent directory of `Managed` (`<Game>_Data`) with a 
 * **`AddedFiles`**: List of **newly added assemblies** from this transplant operation. On restore, only these added files that did not exist in the original are cleanly deleted.
 * **`ReplacedFiles`**: List of **existing files overwritten** during this transplant. On restore, only these files are reverted from the backup, leaving other files untouched (such as `Assembly-CSharp.dll` updated later by Steam).
 
-> **Known issue**: If `ReplacedFiles` is empty (a transplant that only added files), restoring reverts **all top-level files** listed in `Files` back to the backup snapshot, which overwrites files updated after the transplant. See [05. Known Issues](05-known-issues-and-improvements.en.md).
+> **Known issue**: If `ReplacedFiles` is empty (a transplant that only added files), restoring reverts **all top-level files** listed in `Files` back to the backup snapshot, which overwrites files updated after the transplant. See [05. Known Issues](05-known-issues-and-improvements.md).
 
 ---
 

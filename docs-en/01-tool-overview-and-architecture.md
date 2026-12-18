@@ -1,4 +1,4 @@
-[한국어](01-tool-overview-and-architecture.md) · [English](01-tool-overview-and-architecture.en.md) · [日本語](01-tool-overview-and-architecture.ja.md) · [简体中文](01-tool-overview-and-architecture.zh-CN.md)
+[한국어](../docs/01-tool-overview-and-architecture.md) · [English](../docs-en/01-tool-overview-and-architecture.md) · [日本語](../docs-ja/01-tool-overview-and-architecture.md) · [简体中文](../docs-zh-CN/01-tool-overview-and-architecture.md)
 
 > This is a translation of the Korean document.
 

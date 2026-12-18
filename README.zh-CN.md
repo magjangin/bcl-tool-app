@@ -95,12 +95,12 @@ dotnet run --project BclToolApp.csproj
 
 ## 📖 文档（Documentation）
 
-详细的架构说明和模组制作指南请参阅 [`docs/`](docs/) 文件夹：
-- [01. 工具概述与架构](docs/01-tool-overview-and-architecture.zh-CN.md)
-- [02. MelonLoader BCL 裁剪指南](docs/02-melonloader-bcl-stripping-guide.zh-CN.md)
-- [03. 崩溃诊断与模式分析](docs/03-crash-diagnosis-and-patterns.zh-CN.md)
-- [04. 安全备份与完整性管理](docs/04-safety-backup-and-integrity.zh-CN.md)
-- [05. 已知问题与改进路线图](docs/05-known-issues-and-improvements.zh-CN.md)
+详细的架构说明和模组制作指南请参阅 [`docs-zh-CN/`](docs-zh-CN/) 文件夹：
+- [01. 工具概述与架构](docs-zh-CN/01-tool-overview-and-architecture.md)
+- [02. MelonLoader BCL 裁剪指南](docs-zh-CN/02-melonloader-bcl-stripping-guide.md)
+- [03. 崩溃诊断与模式分析](docs-zh-CN/03-crash-diagnosis-and-patterns.md)
+- [04. 安全备份与完整性管理](docs-zh-CN/04-safety-backup-and-integrity.md)
+- [05. 已知问题与改进路线图](docs-zh-CN/05-known-issues-and-improvements.md)
 - [813 款已安装 Unity 游戏的裁剪检查结果](STRIPPING_RESULTS.zh-CN.md)
 
 ---
@@ -108,5 +108,5 @@ dotnet run --project BclToolApp.csproj
 ## ⚠️ 注意事项
 
 1. **仅分析 Mono**：本工具的 BCL 检查面向 Unity **Mono** 运行时的游戏。IL2CPP 环境会预先编译为 C++，因此仅复制托管 DLL 无法修复 AOT 裁剪。
-2. **即使是自动找到的供体，最终也需要人工确认**：[自动查找供体]（`도너 자동 찾기`）会按 Unity LTS 系列、补丁差距和 mscorlib 完整性筛选候选，但不会验证引擎二进制文件是否真正兼容（即使在同一系列中，`mono-2.0-bdwgc.dll` 的大小也会相差数 MB）。自动应用后也请确认候选的依据，并保留移植前的备份。判断标准和实测案例见 [02. 裁剪指南](docs/02-melonloader-bcl-stripping-guide.zh-CN.md#4-供体-bcl-选择技巧与注意事项)。
+2. **即使是自动找到的供体，最终也需要人工确认**：[自动查找供体]（`도너 자동 찾기`）会按 Unity LTS 系列、补丁差距和 mscorlib 完整性筛选候选，但不会验证引擎二进制文件是否真正兼容（即使在同一系列中，`mono-2.0-bdwgc.dll` 的大小也会相差数 MB）。自动应用后也请确认候选的依据，并保留移植前的备份。判断标准和实测案例见 [02. 裁剪指南](docs-zh-CN/02-melonloader-bcl-stripping-guide.md#4-供体-bcl-选择技巧与注意事项)。
 3. **替换 mscorlib 需谨慎**：`mscorlib.dll` 与运行时引擎（Mono）紧密耦合，使用引擎不匹配的供体可能导致游戏无法启动。不过，模组加载器崩溃的原因大多在 mscorlib，因此只替换附属 DLL 往往无法解决问题。

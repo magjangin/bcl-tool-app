@@ -53,7 +53,7 @@ The previous 14 samples (`List.Add`, LINQ, `Activator`, etc.) were APIs commonly
 
 ## Other Notes
 
-In Falsus Demo was classified as "Missing BCL file". In reality it is a leftover folder after uninstalling the demo, with no executable and no `UnityPlayer.dll`. `if-app_Data/Managed` only contains 7 `.dll.orig` backups and `System.Drawing.dll`, and the game folder only has MelonLoader files. This happens because game discovery treats any `*_Data` folder as a game ([Known Issues](docs/05-known-issues-and-improvements.en.md)).
+In Falsus Demo was classified as "Missing BCL file". In reality it is a leftover folder after uninstalling the demo, with no executable and no `UnityPlayer.dll`. `if-app_Data/Managed` only contains 7 `.dll.orig` backups and `System.Drawing.dll`, and the game folder only has MelonLoader files. This happens because game discovery treats any `*_Data` folder as a game ([Known Issues](docs-en/05-known-issues-and-improvements.md)).
 
 The **current DLLs** of Neon Abyss and Zombie Rollerz **pass all 17 sample APIs**, because they have already been transplanted.
 
