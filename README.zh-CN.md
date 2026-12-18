@@ -11,7 +11,7 @@
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.2-purple?logo=avalonia)](https://avaloniaui.net/)
 [![Release](https://img.shields.io/badge/Release-v1.3.0-blue)](https://github.com/magjangin/bcl-tool-app/releases)
-[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#-검증-및-테스트)
+[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#3-运行测试105-个测试全部通过)
 
 这是一款跨平台 GUI 桌面工具，用于在制作 Unity 游戏模组（MelonLoader、BepInEx 等）时，离线安全地检测、诊断和修复（移植）由 Unity **托管代码裁剪（Managed Code Stripping）** 导致的 BCL（Base Class Library：`mscorlib.dll`、`System.Core.dll` 等）缺失，以及模组加载器引导失败/崩溃问题。
 

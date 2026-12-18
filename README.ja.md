@@ -11,7 +11,7 @@
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.2-purple?logo=avalonia)](https://avaloniaui.net/)
 [![Release](https://img.shields.io/badge/Release-v1.3.0-blue)](https://github.com/magjangin/bcl-tool-app/releases)
-[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#-검증-및-테스트)
+[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#3-テストの実行105-個のテストがすべて成功)
 
 Unity ゲームの MOD 制作（MelonLoader、BepInEx など）において、Unity の **マネージドコードストリッピング（Managed Code Stripping）** によって発生する BCL（Base Class Library: `mscorlib.dll`、`System.Core.dll` など）の欠落や MOD ローダーのブートストラップ失敗/クラッシュを、オフラインで安全に検出・診断・復旧（移植）するクロスプラットフォーム GUI デスクトップツールです。
 

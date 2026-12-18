@@ -11,7 +11,7 @@
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.2-purple?logo=avalonia)](https://avaloniaui.net/)
 [![Release](https://img.shields.io/badge/Release-v1.3.0-blue)](https://github.com/magjangin/bcl-tool-app/releases)
-[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#-검증-및-테스트)
+[![Tests](https://img.shields.io/badge/Tests-114%20passed-brightgreen)](#3-run-the-tests-105-tests-all-green)
 
 A cross-platform GUI desktop tool that safely detects, diagnoses and repairs (transplants), offline, the missing BCL (Base Class Library: `mscorlib.dll`, `System.Core.dll`, etc.) pieces and the mod loader bootstrap failures/crashes caused by Unity's **Managed Code Stripping** when modding Unity games (MelonLoader, BepInEx, etc.).
 
