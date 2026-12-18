@@ -1,3 +1,5 @@
+[한국어](REVIEW.md) · [English](REVIEW.en.md) · [日本語](REVIEW.ja.md) · [简体中文](REVIEW.zh-CN.md)
+
 # BCL 이식 앱 코드 검토 및 개선
 
 검토일: 2026-09-09

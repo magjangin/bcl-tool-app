@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> This is a translation of the Korean README. Linked documents are written in Korean.
+> This is a translation of the Korean README.
 
 <p align="center">
   <img src="Assets/app-icon.png" width="128" height="128" alt="BCL Tool App Logo" />
@@ -96,17 +96,17 @@ Or run the built executable directly:
 ## 📖 Documentation
 
 For detailed architecture and modding guides, see the [`docs/`](docs/) folder:
-- [01. Tool overview and architecture](docs/01-tool-overview-and-architecture.md)
-- [02. MelonLoader BCL stripping guide](docs/02-melonloader-bcl-stripping-guide.md)
-- [03. Crash diagnosis and pattern analysis](docs/03-crash-diagnosis-and-patterns.md)
-- [04. Safe backup and integrity management](docs/04-safety-backup-and-integrity.md)
-- [05. Known issues and improvement roadmap](docs/05-known-issues-and-improvements.md)
-- [Stripping scan results for 813 installed Unity games](STRIPPING_RESULTS.md)
+- [01. Tool overview and architecture](docs/01-tool-overview-and-architecture.en.md)
+- [02. MelonLoader BCL stripping guide](docs/02-melonloader-bcl-stripping-guide.en.md)
+- [03. Crash diagnosis and pattern analysis](docs/03-crash-diagnosis-and-patterns.en.md)
+- [04. Safe backup and integrity management](docs/04-safety-backup-and-integrity.en.md)
+- [05. Known issues and improvement roadmap](docs/05-known-issues-and-improvements.en.md)
+- [Stripping scan results for 813 installed Unity games](STRIPPING_RESULTS.en.md)
 
 ---
 
 ## ⚠️ Notes
 
 1. **Mono-only analysis**: This tool's BCL checks target Unity games on the **Mono** runtime. IL2CPP builds are precompiled to C++, so AOT stripping cannot be repaired just by copying managed DLLs.
-2. **Even an automatically found donor needs a final human check**: [Automatic donor search] (`도너 자동 찾기`) filters candidates by Unity LTS line, patch distance and mscorlib integrity, but it does not verify whether the engine binaries are actually compatible (even within the same line, `mono-2.0-bdwgc.dll` differs by megabytes). Even after automatic application, check the reasons given for each candidate and keep the pre-transplant backup. The criteria and measured cases are in [02. Stripping guide](docs/02-melonloader-bcl-stripping-guide.md#4-donor-bcl-선택-요령-및-주의사항).
+2. **Even an automatically found donor needs a final human check**: [Automatic donor search] (`도너 자동 찾기`) filters candidates by Unity LTS line, patch distance and mscorlib integrity, but it does not verify whether the engine binaries are actually compatible (even within the same line, `mono-2.0-bdwgc.dll` differs by megabytes). Even after automatic application, check the reasons given for each candidate and keep the pre-transplant backup. The criteria and measured cases are in [02. Stripping guide](docs/02-melonloader-bcl-stripping-guide.en.md#4-donor-bcl-selection-tips--precautions).
 3. **Be careful replacing mscorlib**: `mscorlib.dll` is tightly coupled to the runtime engine (Mono), so using a donor whose engine does not match can stop the game from starting. However, most mod loader crashes originate in mscorlib, so replacing only the auxiliary DLLs often does not fix the problem.

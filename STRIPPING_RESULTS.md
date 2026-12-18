@@ -1,3 +1,5 @@
+[한국어](STRIPPING_RESULTS.md) · [English](STRIPPING_RESULTS.en.md) · [日本語](STRIPPING_RESULTS.ja.md) · [简体中文](STRIPPING_RESULTS.zh-CN.md)
+
 # 설치 게임 BCL 스트리핑 검사 결과
 
 2026-09-24, H:\steam 읽기 검사. Unity 후보 813개를 약 77초에 검사했다. 디스크 캐시와 하드웨어에 따라 시간이 달라진다.

@@ -1,3 +1,5 @@
+[한국어](02-melonloader-bcl-stripping-guide.md) · [English](02-melonloader-bcl-stripping-guide.en.md) · [日本語](02-melonloader-bcl-stripping-guide.ja.md) · [简体中文](02-melonloader-bcl-stripping-guide.zh-CN.md)
+
 # 02. 멜론로더 BCL 스트리핑 가이드 (MelonLoader BCL Stripping Guide)
 
 ## 1. Unity Managed Code Stripping의 배경
