@@ -1,4 +1,4 @@
-[한국어](03-crash-diagnosis-and-patterns.md) · [English](03-crash-diagnosis-and-patterns.en.md) · [日本語](03-crash-diagnosis-and-patterns.ja.md) · [简体中文](03-crash-diagnosis-and-patterns.zh-CN.md)
+[한국어](../docs/03-crash-diagnosis-and-patterns.md) · [English](../docs-en/03-crash-diagnosis-and-patterns.md) · [日本語](../docs-ja/03-crash-diagnosis-and-patterns.md) · [简体中文](../docs-zh-CN/03-crash-diagnosis-and-patterns.md)
 
 > This is a translation of the Korean document.
 

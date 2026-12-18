@@ -1,4 +1,4 @@
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+[한국어](../docs/README.md) · [English](../docs-en/README.md) · [日本語](../docs-ja/README.md) · [简体中文](../docs-zh-CN/README.md)
 
 > This is a translation of the Korean document.
 
@@ -10,22 +10,22 @@
 
 ## 📚 Table of Contents
 
-1. [**01. Tool Overview & Architecture**](./01-tool-overview-and-architecture.en.md)
+1. [**01. Tool Overview & Architecture**](./01-tool-overview-and-architecture.md)
    - App structure & tech stack (.NET 8, Avalonia UI, Mono.Cecil)
    - Detailed design of the 4 core modules (Detection, Diagnosis, Comparison, Transplant)
-2. [**02. MelonLoader BCL Stripping Guide**](./02-melonloader-bcl-stripping-guide.en.md)
+2. [**02. MelonLoader BCL Stripping Guide**](./02-melonloader-bcl-stripping-guide.md)
    - How Unity Managed Code Stripping works
    - BCL deficiency mechanisms during MelonLoader bootstrap and mod loading
    - Donor BCL selection criteria & safe transplant practical workflow
-3. [**03. Crash Diagnosis & Patterns**](./03-crash-diagnosis-and-patterns.en.md)
+3. [**03. Crash Diagnosis & Patterns**](./03-crash-diagnosis-and-patterns.md)
    - Classification criteria for `MissingMethodException`, `TypeLoadException`, `FileNotFoundException`
    - Distinguishing missing BCL vs. stripped game code (`Assembly-CSharp`)
    - Modern MelonLoader log patterns & native crash handling
-4. [**04. Safety, Backup & Integrity**](./04-safety-backup-and-integrity.en.md)
+4. [**04. Safety, Backup & Integrity**](./04-safety-backup-and-integrity.md)
    - `.bcl-backup.json` manifest structure
    - SHA-256 hash verification & disk link (Junction/Symlink) protection
    - Automatic rollback & restoration mechanism on transplant failure
-5. [**05. Known Issues & Roadmap**](./05-known-issues-and-improvements.en.md)
+5. [**05. Known Issues & Roadmap**](./05-known-issues-and-improvements.md)
    - 10+ resolved regression tests and remaining issues found in the 2026-09-24 audit
    - Improvement roadmap: async I/O migration, FolderPicker UI, multi-backup manager, etc.
 

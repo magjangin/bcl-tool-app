@@ -1,4 +1,4 @@
-[한국어](03-crash-diagnosis-and-patterns.md) · [English](03-crash-diagnosis-and-patterns.en.md) · [日本語](03-crash-diagnosis-and-patterns.ja.md) · [简体中文](03-crash-diagnosis-and-patterns.zh-CN.md)
+[한국어](../docs/03-crash-diagnosis-and-patterns.md) · [English](../docs-en/03-crash-diagnosis-and-patterns.md) · [日本語](../docs-ja/03-crash-diagnosis-and-patterns.md) · [简体中文](../docs-zh-CN/03-crash-diagnosis-and-patterns.md)
 
 # 03. 크래시 로그 진단 패턴 (Crash Diagnosis & Patterns)
 

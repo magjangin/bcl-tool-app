@@ -1,4 +1,4 @@
-[한국어](05-known-issues-and-improvements.md) · [English](05-known-issues-and-improvements.en.md) · [日本語](05-known-issues-and-improvements.ja.md) · [简体中文](05-known-issues-and-improvements.zh-CN.md)
+[한국어](../docs/05-known-issues-and-improvements.md) · [English](../docs-en/05-known-issues-and-improvements.md) · [日本語](../docs-ja/05-known-issues-and-improvements.md) · [简体中文](../docs-zh-CN/05-known-issues-and-improvements.md)
 
 > このドキュメントは韓国語版の翻訳です。
 

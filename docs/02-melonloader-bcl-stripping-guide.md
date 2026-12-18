@@ -1,4 +1,4 @@
-[한국어](02-melonloader-bcl-stripping-guide.md) · [English](02-melonloader-bcl-stripping-guide.en.md) · [日本語](02-melonloader-bcl-stripping-guide.ja.md) · [简体中文](02-melonloader-bcl-stripping-guide.zh-CN.md)
+[한국어](../docs/02-melonloader-bcl-stripping-guide.md) · [English](../docs-en/02-melonloader-bcl-stripping-guide.md) · [日本語](../docs-ja/02-melonloader-bcl-stripping-guide.md) · [简体中文](../docs-zh-CN/02-melonloader-bcl-stripping-guide.md)
 
 # 02. 멜론로더 BCL 스트리핑 가이드 (MelonLoader BCL Stripping Guide)
 

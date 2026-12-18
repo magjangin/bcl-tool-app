@@ -1,4 +1,4 @@
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+[한국어](../docs/README.md) · [English](../docs-en/README.md) · [日本語](../docs-ja/README.md) · [简体中文](../docs-zh-CN/README.md)
 
 # BCL Porting & Mod Crash Assistant 기술 문서 (Documentation)
 

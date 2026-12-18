@@ -1,4 +1,4 @@
-[한국어](04-safety-backup-and-integrity.md) · [English](04-safety-backup-and-integrity.en.md) · [日本語](04-safety-backup-and-integrity.ja.md) · [简体中文](04-safety-backup-and-integrity.zh-CN.md)
+[한국어](../docs/04-safety-backup-and-integrity.md) · [English](../docs-en/04-safety-backup-and-integrity.md) · [日本語](../docs-ja/04-safety-backup-and-integrity.md) · [简体中文](../docs-zh-CN/04-safety-backup-and-integrity.md)
 
 > 本文档为韩语原版的翻译。
 
@@ -48,7 +48,7 @@ flowchart TD
 * **`AddedFiles`**：本次移植操作中**新增的程序集列表**。恢复时仅精准删除原版中不存在的额外文件。
 * **`ReplacedFiles`**：本次移植中**覆盖了原有文件的列表**。恢复时仅将这些文件还原为备份版本，不会触碰移植后因 Steam 更新而改变的 `Assembly-CSharp.dll` 等其他文件。
 
-> **已知问题**：若 `ReplacedFiles` 为空（仅添加文件的移植），恢复操作会将 `Files` 中记录的**所有顶层文件**回退到备份时刻，此时会覆盖移植后发生变化的文件。参见 [05. 已知问题](05-known-issues-and-improvements.zh-CN.md)。
+> **已知问题**：若 `ReplacedFiles` 为空（仅添加文件的移植），恢复操作会将 `Files` 中记录的**所有顶层文件**回退到备份时刻，此时会覆盖移植后发生变化的文件。参见 [05. 已知问题](05-known-issues-and-improvements.md)。
 
 ---
 

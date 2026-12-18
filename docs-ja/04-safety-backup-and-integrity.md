@@ -1,4 +1,4 @@
-[한국어](04-safety-backup-and-integrity.md) · [English](04-safety-backup-and-integrity.en.md) · [日本語](04-safety-backup-and-integrity.ja.md) · [简体中文](04-safety-backup-and-integrity.zh-CN.md)
+[한국어](../docs/04-safety-backup-and-integrity.md) · [English](../docs-en/04-safety-backup-and-integrity.md) · [日本語](../docs-ja/04-safety-backup-and-integrity.md) · [简体中文](../docs-zh-CN/04-safety-backup-and-integrity.md)
 
 > このドキュメントは韓国語版の翻訳です。
 
@@ -48,7 +48,7 @@ flowchart TD
 * **`AddedFiles`**: 今回の移植作業で**新規追加されたアセンブリ一覧**です。復元時に原本になかった追加ファイルだけを精密に削除します。
 * **`ReplacedFiles`**: 今回の移植で**既存ファイルを上書きした一覧**です。復元時にこれらのファイルだけをバックアップ本へ戻すため、移植後に Steam アップデートで更新された `Assembly-CSharp.dll` などの他ファイルには触れません。
 
-> **既知の問題**: `ReplacedFiles` が空の場合（ファイルを追加しただけの移植）、復元は `Files` に記された**すべての最上位ファイル**をバックアップ時点へ戻します。この場合、移植後に変わったファイルまで上書きされます。[05. 既知の問題](05-known-issues-and-improvements.ja.md) を参照してください。
+> **既知の問題**: `ReplacedFiles` が空の場合（ファイルを追加しただけの移植）、復元は `Files` に記された**すべての最上位ファイル**をバックアップ時点へ戻します。この場合、移植後に変わったファイルまで上書きされます。[05. 既知の問題](05-known-issues-and-improvements.md) を参照してください。
 
 ---
 

@@ -53,7 +53,7 @@
 
 ## 其他
 
-In Falsus Demo 被归类为“BCL 文件缺失”。实际上它是 Demo 卸载后残留的目录，里面已无可执行文件与 `UnityPlayer.dll`。`if-app_Data/Managed` 中仅剩 7 个 `.dll.orig` 原文件与 `System.Drawing.dll`，游戏目录中也仅剩 MelonLoader 相关文件。这是因为游戏扫描只要看到 `*_Data` 目录就会将其识别为游戏（见[已知问题](docs/05-known-issues-and-improvements.zh-CN.md)）。
+In Falsus Demo 被归类为“BCL 文件缺失”。实际上它是 Demo 卸载后残留的目录，里面已无可执行文件与 `UnityPlayer.dll`。`if-app_Data/Managed` 中仅剩 7 个 `.dll.orig` 原文件与 `System.Drawing.dll`，游戏目录中也仅剩 MelonLoader 相关文件。这是因为游戏扫描只要看到 `*_Data` 目录就会将其识别为游戏（见[已知问题](docs-zh-CN/05-known-issues-and-improvements.md)）。
 
 Neon Abyss 与 Zombie Rollerz **当前的 DLL 可通过全部 17 个样本 API**，因为它们已是完成移植的状态。
 
