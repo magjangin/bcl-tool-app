@@ -1,3 +1,5 @@
+[한국어](05-known-issues-and-improvements.md) · [English](05-known-issues-and-improvements.en.md) · [日本語](05-known-issues-and-improvements.ja.md) · [简体中文](05-known-issues-and-improvements.zh-CN.md)
+
 # 05. 알려진 문제 및 개선 로드맵 (Known Issues & Roadmap)
 
 ## 1. 해결된 재현 테스트 (19건)

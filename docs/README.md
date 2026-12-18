@@ -1,3 +1,5 @@
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
 # BCL Porting & Mod Crash Assistant 기술 문서 (Documentation)
 
 **BCL Porting & Mod Crash Assistant**는 Unity (Mono / IL2CPP) 기반 게임에서 MelonLoader 등의 모드로더 및 커스텀 모드 적용 시 발생하는 **관리형 코드 스트리핑(Managed Code Stripping)과 BCL(Base Class Library) 결손** 문제를 감지하고, 안전하게 어셈블리를 이식(Transplant) 및 복원할 수 있도록 설계된 전용 도구입니다.

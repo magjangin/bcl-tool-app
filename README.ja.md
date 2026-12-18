@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> この文書は韓国語 README の翻訳です。リンク先のドキュメントは韓国語で書かれています。
+> この文書は韓国語 README の翻訳です。
 
 <p align="center">
   <img src="Assets/app-icon.png" width="128" height="128" alt="BCL Tool App Logo" />
@@ -96,17 +96,17 @@ dotnet run --project BclToolApp.csproj
 ## 📖 ドキュメント（Documentation）
 
 詳しいアーキテクチャと MOD 制作ガイドは [`docs/`](docs/) フォルダを参照してください:
-- [01. ツールの概要とアーキテクチャ](docs/01-tool-overview-and-architecture.md)
-- [02. MelonLoader BCL ストリッピングガイド](docs/02-melonloader-bcl-stripping-guide.md)
-- [03. クラッシュ診断とパターン分析](docs/03-crash-diagnosis-and-patterns.md)
-- [04. 安全なバックアップと整合性管理](docs/04-safety-backup-and-integrity.md)
-- [05. 既知の問題と改善ロードマップ](docs/05-known-issues-and-improvements.md)
-- [インストール済み Unity ゲーム 813 本のストリッピング検査結果](STRIPPING_RESULTS.md)
+- [01. ツールの概要とアーキテクチャ](docs/01-tool-overview-and-architecture.ja.md)
+- [02. MelonLoader BCL ストリッピングガイド](docs/02-melonloader-bcl-stripping-guide.ja.md)
+- [03. クラッシュ診断とパターン分析](docs/03-crash-diagnosis-and-patterns.ja.md)
+- [04. 安全なバックアップと整合性管理](docs/04-safety-backup-and-integrity.ja.md)
+- [05. 既知の問題と改善ロードマップ](docs/05-known-issues-and-improvements.ja.md)
+- [インストール済み Unity ゲーム 813 本のストリッピング検査結果](STRIPPING_RESULTS.ja.md)
 
 ---
 
 ## ⚠️ 注意事項
 
 1. **Mono 専用の解析**: 本ツールの BCL 検査は Unity の **Mono** ランタイムのゲームを対象としています。IL2CPP 環境は C++ に事前コンパイルされるため、マネージド DLL をコピーするだけでは AOT ストリッピングを復旧できません。
-2. **自動で見つかったドナーでも、最終確認は人が行う必要があります**: [ドナーの自動検索]（`도너 자동 찾기`）は Unity の LTS 系列・パッチの距離・mscorlib の完全性で候補を絞り込みますが、エンジンバイナリが実際に互換かどうかは検証しません（同じ系列内でも `mono-2.0-bdwgc.dll` はメガバイト単位で異なります）。自動適用後も候補の根拠を確認し、移植前のバックアップを残しておいてください。基準と実測事例は [02. ストリッピングガイド](docs/02-melonloader-bcl-stripping-guide.md#4-donor-bcl-선택-요령-및-주의사항) にあります。
+2. **自動で見つかったドナーでも、最終確認は人が行う必要があります**: [ドナーの自動検索]（`도너 자동 찾기`）は Unity の LTS 系列・パッチの距離・mscorlib の完全性で候補を絞り込みますが、エンジンバイナリが実際に互換かどうかは検証しません（同じ系列内でも `mono-2.0-bdwgc.dll` はメガバイト単位で異なります）。自動適用後も候補の根拠を確認し、移植前のバックアップを残しておいてください。基準と実測事例は [02. ストリッピングガイド](docs/02-melonloader-bcl-stripping-guide.ja.md#4-donor-bcl-選定のコツと注意事項) にあります。
 3. **mscorlib の置き換えに注意**: `mscorlib.dll` はランタイムエンジン（Mono）と密接に結びついているため、エンジンが合わないドナーを使うとゲームが起動しなくなることがあります。ただし MOD ローダーのクラッシュの原因はほとんどが mscorlib にあるため、付属の DLL だけを置き換えても解決しない場合が多いです。
