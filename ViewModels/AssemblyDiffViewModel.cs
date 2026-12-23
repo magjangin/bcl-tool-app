@@ -72,7 +72,7 @@ public partial class AssemblyDiffViewModel : ObservableObject
     private DonorCandidate? _selectedDonorCandidate;
 
     [ObservableProperty]
-    private string _donorSearchStatus = "대상 게임을 지정한 뒤 [도너 자동 찾기]를 누르면 같은 Unity LTS 줄의 온전한 BCL을 찾습니다.";
+    private string _donorSearchStatus = "대상 게임을 지정한 뒤 [자동 준비]를 누르면 같은 Unity LTS 줄의 온전한 BCL을 찾습니다.";
 
     [ObservableProperty]
     private bool _isSearchingDonor;
@@ -242,7 +242,7 @@ public partial class AssemblyDiffViewModel : ObservableObject
         // Candidates were ranked against the previous target; they say nothing about this one.
         SelectedDonorCandidate = null;
         DonorCandidates = new ObservableCollection<DonorCandidate>();
-        DonorSearchStatus = "대상이 바뀌었습니다. [도너 자동 찾기]를 다시 실행하세요.";
+        DonorSearchStatus = "대상이 바뀌었습니다. [자동 준비]를 다시 실행하세요.";
     }
 
     partial void OnDonorBclPathChanged(string value)

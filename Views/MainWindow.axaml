@@ -34,14 +34,14 @@
 
         <!-- Main Content Tabs -->
         <TabControl Grid.Row="1" Margin="10,6,10,10" SelectedIndex="{Binding SelectedTabIndex}">
-            <TabItem Header="🎯 스트리핑 게임 감지">
+            <TabItem Header="1. 스트리핑 게임 감지">
                 <Grid RowDefinitions="Auto,*,Auto" Margin="6">
                     <Border Grid.Row="0" Background="#252538" CornerRadius="8" Padding="14" Margin="0,0,0,10">
                         <StackPanel Spacing="8">
                             <TextBlock Text="설치된 게임의 BCL API를 검사하고 스트리핑 의심 게임을 먼저 보여줍니다." Foreground="#CDD6F4"/>
                             <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding GameDiscovery.IsIdle}">
                                 <TextBox Text="{Binding GameDiscovery.SearchRoot}" PlaceholderText="비워두면 Steam 자동 검색 · Steam/steamapps/common/게임 폴더 경로도 입력 가능"/>
-                                <Button Grid.Column="1" Content="🔍 스트리핑 게임 검사" Command="{Binding GameDiscovery.DiscoverCommand}" Margin="8,0,0,0"/>
+                                <Button Grid.Column="1" Classes="accent" Content="스트리핑 게임 검사" Command="{Binding GameDiscovery.DiscoverCommand}" Margin="8,0,0,0"/>
                             </Grid>
                             <TextBox Text="{Binding GameDiscovery.SearchQuery}" PlaceholderText="이름으로 빠른 검색: Neon Abyss, Zombie Rollerz …"/>
                             <WrapPanel>
@@ -51,7 +51,7 @@
                             <TextBlock Text="{Binding GameDiscovery.Status}" Foreground="#89B4FA" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
-                    <ListBox Grid.Row="1" ItemsSource="{Binding GameDiscovery.FilteredGames}" SelectedItem="{Binding GameDiscovery.SelectedGame}" Background="#181825">
+                    <ListBox x:Name="GameList" Grid.Row="1" ItemsSource="{Binding GameDiscovery.FilteredGames}" SelectedItem="{Binding GameDiscovery.SelectedGame}" Background="#181825">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="models:InstalledGame">
                                 <Border Padding="10" Margin="0,2" Background="#252538" CornerRadius="6">
@@ -65,6 +65,11 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                    <StackPanel Grid.Row="1" Classes="empty" IsVisible="{Binding !#GameList.ItemCount}">
+                        <TextBlock Classes="section" Text="게임을 검사하는 중…" IsVisible="{Binding !GameDiscovery.IsIdle}"/>
+                        <TextBlock Classes="section" Text="보여 줄 게임이 없습니다" IsVisible="{Binding GameDiscovery.IsIdle}"/>
+                        <TextBlock Classes="hint" Text="의심스러운 게임이 없으면 비어 있는 것이 정상입니다. 모두 보려면 '스트리핑 의심 / BCL 파일 누락만 보기'를 끄세요." IsVisible="{Binding GameDiscovery.IsIdle}"/>
+                    </StackPanel>
                     <Border Grid.Row="2" Background="#252538" CornerRadius="8" Padding="12" Margin="0,10,0,0">
                         <StackPanel Spacing="8">
                             <TextBlock Text="{Binding GameDiscovery.SelectedGame.ManagedPath, FallbackValue='목록에서 게임을 선택하세요.'}" Foreground="#CDD6F4" TextWrapping="Wrap"/>
@@ -75,7 +80,7 @@
                             </Expander>
                             <WrapPanel IsEnabled="{Binding GameDiscovery.IsIdle}">
                                 <Button Content="선택 게임 다시 검사" Command="{Binding GameDiscovery.RecheckSelectedCommand}" Margin="0,0,8,6"/>
-                                <Button Content="대상 지정 + 도너 자동 찾기 →" Command="{Binding GameDiscovery.UseAsTargetCommand}" Margin="0,0,8,6"/>
+                                <Button Classes="accent" Content="대상 지정 + 도너 자동 찾기 →" Command="{Binding GameDiscovery.UseAsTargetCommand}" Margin="0,0,8,6"/>
                                 <Button Content="비교용 Donor로 지정 →" Command="{Binding GameDiscovery.UseAsDonorCommand}" Margin="0,0,8,6"/>
                                 <Button Content="최근 로그 분석 →" Command="{Binding GameDiscovery.LoadLogCommand}" Margin="0,0,8,6"/>
                                 <Button Content="게임 폴더 열기" Command="{Binding GameDiscovery.OpenGameFolderCommand}" Margin="0,0,8,6"/>
@@ -86,7 +91,7 @@
                 </Grid>
             </TabItem>
             <!-- TAB 1: 크래시 로그 진단기 -->
-            <TabItem Header="🔍 1. 크래시 로그 진단">
+            <TabItem Header="2. 크래시 로그 진단">
                 <Grid RowDefinitions="Auto,*" Margin="6">
                     <!-- Control Bar -->
                     <Border Grid.Row="0" Background="#252538" CornerRadius="8" Padding="12" Margin="0,0,0,10">
@@ -184,7 +189,7 @@
             </TabItem>
 
             <!-- TAB 2: BCL 어셈블리 비교기 -->
-            <TabItem Header="⚖️ 2. BCL 어셈블리 비교">
+            <TabItem Header="3. BCL 어셈블리 비교">
                 <Grid RowDefinitions="Auto,*,Auto" Margin="6">
                     <!-- Path Configuration & Controls -->
                     <Border Grid.Row="0" Background="#252538" CornerRadius="8" Padding="14" Margin="0,0,0,10">
@@ -232,13 +237,15 @@
                             </StackPanel>
 
                             <!-- Actions & Filter -->
+                            <!-- 자동 준비가 한 번에 하는 일을 하나씩 하고 싶을 때만 펼친다. -->
+                            <Expander Header="직접 하나씩 하기" HorizontalAlignment="Stretch">
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <Button Content="디렉토리 비교 스캔" Command="{Binding AssemblyDiff.ScanCommand}"/>
+                                    <Button Content="권장 BCL 자동 선택" Command="{Binding AssemblyDiff.SelectRecommendedCommand}"/>
+                                    <Button Content="누락 BCL 전체 선택/해제" Command="{Binding AssemblyDiff.ToggleSelectAllMissingCommand}"/>
+                                </WrapPanel>
+                            </Expander>
                             <WrapPanel>
-                                <Button Content="🔍 디렉토리 비교 스캔" Command="{Binding AssemblyDiff.ScanCommand}"
-                                        Background="#A6E3A1" Foreground="#11111B" FontWeight="Bold" Padding="12,6" Margin="0,0,10,4"/>
-                                <Button Content="✅ 권장 BCL 자동 선택" Command="{Binding AssemblyDiff.SelectRecommendedCommand}"
-                                        Background="#F9E2AF" Foreground="#11111B" FontWeight="Bold" Padding="12,6" Margin="0,0,10,4"/>
-                                <Button Content="누락 BCL 전체 선택/해제" Command="{Binding AssemblyDiff.ToggleSelectAllMissingCommand}"
-                                        Background="#313244" Foreground="#CDD6F4" Padding="10,6" Margin="0,0,10,4"/>
                                 <CheckBox Content="BCL 어셈블리만 표시" IsChecked="{Binding AssemblyDiff.FilterOnlyBcl}"
                                           Foreground="#BAC2DE" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <CheckBox Content="누락·차이·분석 오류만 표시" IsChecked="{Binding AssemblyDiff.FilterOnlyMissing}"
@@ -252,7 +259,8 @@
 
                     <!-- Assembly List -->
                     <Border Grid.Row="1" Background="#181825" CornerRadius="8" BorderBrush="#313244" BorderThickness="1" Padding="8">
-                        <ListBox ItemsSource="{Binding AssemblyDiff.FilteredDiffItems}"
+                        <Panel>
+                        <ListBox x:Name="DiffList" Background="Transparent" ItemsSource="{Binding AssemblyDiff.FilteredDiffItems}"
                                  SelectedItem="{Binding AssemblyDiff.SelectedItem}"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
                             <ListBox.ItemTemplate>
@@ -293,6 +301,11 @@
                                     </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                        <StackPanel Classes="empty" IsVisible="{Binding !#DiffList.ItemCount}">
+                            <TextBlock Classes="section" Text="아직 비교하지 않았습니다"/>
+                            <TextBlock Classes="hint" Text="위에 게임 폴더를 넣고 '자동 준비'를 누르면, 빠지거나 다른 BCL 파일이 여기에 나타납니다."/>
+                        </StackPanel>
+                        </Panel>
                     </Border>
 
                     <!-- Bottom: Deep Symbol Inspector via Mono.Cecil -->
@@ -314,7 +327,7 @@
             </TabItem>
 
             <!-- TAB 3: 안전 BCL 이식 도우미 -->
-            <TabItem Header="💉 3. 안전 BCL 이식 관리자">
+            <TabItem Header="4. 안전 BCL 이식 관리자">
                 <Grid RowDefinitions="Auto,*" Margin="6">
                     <!-- Safety Guidelines Card -->
                     <Border Grid.Row="0" Background="#2A2234" CornerRadius="8" Padding="14" Margin="0,0,0,10" BorderBrush="#F38BA8" BorderThickness="1">
