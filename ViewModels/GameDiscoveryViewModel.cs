@@ -49,7 +49,6 @@ public partial class GameDiscoveryViewModel : ObservableObject
     private async void DebounceApplyFilter(string query)
     {
         _searchDebounceCts?.Cancel();
-        _searchDebounceCts?.Dispose();
         _searchDebounceCts = null;
 
         if (_games.Length < 100 || SynchronizationContext.Current is null || string.IsNullOrWhiteSpace(query))
@@ -67,6 +66,13 @@ public partial class GameDiscoveryViewModel : ObservableObject
                 ApplyFilter();
         }
         catch (OperationCanceledException) { }
+        catch (Exception ex) { Status = $"필터 적용 실패: {ex.Message}"; }
+        finally
+        {
+            if (ReferenceEquals(_searchDebounceCts, cts))
+                _searchDebounceCts = null;
+            cts.Dispose();
+        }
     }
 
     private void ApplyFilter()
