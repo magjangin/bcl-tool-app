@@ -5,6 +5,13 @@
 
 # dotenv files
 .env
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+secrets.json
+appsettings.*.local.json
 
 # User-specific files
 *.rsuser

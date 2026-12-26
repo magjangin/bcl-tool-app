@@ -108,4 +108,37 @@ public sealed partial class BugReproTests
         Assert.Equal(50, tail.Length);
         Assert.EndsWith(marker, tail);
     }
+
+    [Theory]
+    [InlineData(@"..\..\evil", "Product")]
+    [InlineData("CON", "Product")]
+    [InlineData("Company", "trailing.")]
+    public void MaliciousAppInfoDoesNotEscapeLocalLowOrThrow(string company, string product)
+    {
+        var game = Path.Combine(root, "steamapps", "common", "BadAppInfo");
+        var data = Path.Combine(game, "BadAppInfo_Data");
+        Directory.CreateDirectory(Path.Combine(data, "Managed"));
+        File.WriteAllText(Path.Combine(data, "app.info"), $"{company}\n{product}");
+
+        var inspected = new GameDiscoveryService().InspectGame(game);
+        Assert.NotNull(inspected);
+        Assert.Equal(string.Empty, inspected!.LogPath);
+    }
+
+    [Fact]
+    public async Task MainWindowClosesCleanlyWhileCancellingPendingWork()
+    {
+        using var session = HeadlessUnitTestSession.StartNew(typeof(HeadlessTestApp));
+        await session.Dispatch(() =>
+        {
+            var vm = new MainWindowViewModel();
+            vm.GameDiscovery.SearchRoot = root;
+            vm.GameDiscovery.SearchQuery = "test";
+            var window = new BclToolApp.Views.MainWindow { DataContext = vm };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+        }, CancellationToken.None);
+    }
 }

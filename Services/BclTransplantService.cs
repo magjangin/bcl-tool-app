@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -42,7 +43,7 @@ public class BclTransplantService
         public int ReplacedCount { get; set; }
         public int AddedCount { get; set; }
         public string TargetPath { get; set; } = string.Empty;
-        public string DisplayName => $"{FolderName} ({CreatedAt:yyyy-MM-dd HH:mm:ss}) · 파일 {FileCount}개";
+        public string DisplayName => $"{FolderName} ({CreatedAt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}) · 파일 {FileCount}개";
     }
 
     public List<BackupEntry> FindBackups(string gameManagedPath)
@@ -103,10 +104,28 @@ public class BclTransplantService
                 throw new IOException($"링크 경로는 지원하지 않습니다: {current}");
     }
 
-    private static bool IsFileName(string name) => !string.IsNullOrWhiteSpace(name) &&
+    private static readonly HashSet<string> ReservedDeviceNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
+    private static bool IsReservedDeviceName(string name)
+    {
+        var dot = name.IndexOf('.');
+        var baseName = (dot >= 0 ? name[..dot] : name).TrimEnd(' ', '.');
+        return ReservedDeviceNames.Contains(baseName);
+    }
+
+    internal static bool IsSafeFileName(string name) => !string.IsNullOrWhiteSpace(name) &&
         name != "." && name != ".." && !Path.IsPathRooted(name) &&
         name.IndexOfAny(new[] { '/', '\\', ':' }) < 0 &&
-        name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+        name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+        !name.EndsWith('.') && !name.EndsWith(' ') &&
+        !IsReservedDeviceName(name);
+
+    private static bool IsFileName(string name) => IsSafeFileName(name);
 
     private static void EnsureWritable(string path)
     {
@@ -135,7 +154,7 @@ public class BclTransplantService
         if (!Directory.Exists(target)) throw new DirectoryNotFoundException(target);
         RejectLink(target);
         var parent = Directory.GetParent(target)?.FullName ?? throw new IOException("루트 폴더는 백업할 수 없습니다.");
-        var backup = Path.Combine(parent, $"{Path.GetFileName(target)}_Backup_{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}");
+        var backup = Path.Combine(parent, $"{Path.GetFileName(target)}_Backup_{DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)}_{Guid.NewGuid():N}");
         var manifest = new BackupManifest
         {
             TargetPath = target,
@@ -148,7 +167,7 @@ public class BclTransplantService
         {
             RejectLink(file);
             var name = Path.GetFileName(file);
-            if (name == ManifestName) throw new IOException("백업 메타데이터 이름과 충돌합니다.");
+            if (string.Equals(name, ManifestName, PathComparison)) throw new IOException("백업 메타데이터 이름과 충돌합니다.");
             File.Copy(file, Path.Combine(backup, name));
             manifest.Files.Add(name, Hash(Path.Combine(backup, name)));
         }
@@ -274,7 +293,7 @@ public class BclTransplantService
             {
                 if (!manifest.Files.TryGetValue(key, out var expectedHash))
                     throw new IOException($"백업에 해당 파일이 없습니다: {key}");
-                if (!IsFileName(key) || key == ManifestName) throw new IOException("잘못된 백업 파일명입니다.");
+                if (!IsFileName(key) || string.Equals(key, ManifestName, PathComparison)) throw new IOException("잘못된 백업 파일명입니다.");
                 var source = Path.Combine(backup, key);
                 RejectLink(source);
                 var bytes = File.ReadAllBytes(source);

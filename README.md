@@ -8,8 +8,8 @@
 
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Avalonia UI 12](https://img.shields.io/badge/Avalonia%20UI-12.2-purple?logo=avalonia)](https://avaloniaui.net/)
-[![Release](https://img.shields.io/badge/Release-v1.3.2-blue)](https://github.com/magjangin/bcl-tool-app/releases)
-[![Tests](https://img.shields.io/badge/Tests-228%20passed-brightgreen)](#-검증-및-테스트)
+[![Release](https://img.shields.io/badge/Release-v1.3.3-blue)](https://github.com/magjangin/bcl-tool-app/releases)
+[![Tests](https://img.shields.io/badge/Tests-266%20passed-brightgreen)](#-검증-및-테스트)
 
 Unity 게임 모딩(MelonLoader, BepInEx 등) 시 Unity의 **관리 코드 스트리핑(Managed Code Stripping)**으로 인해 발생하는 BCL(Base Class Library: `mscorlib.dll`, `System.Core.dll` 등) 결손 및 모드로더 부트스트랩 실패/크래시를 오프라인에서 안전하게 탐지, 진단, 복구(이식)하는 크로스플랫폼 GUI 데스크톱 도구입니다.
 
@@ -57,7 +57,7 @@ Unity 게임 모딩(MelonLoader, BepInEx 등) 시 Unity의 **관리 코드 스�
 | **UI 프레임워크** | **Avalonia UI 12** | 크로스플랫폼 XAML 데스크톱 UI (Fluent Theme) |
 | **MVVM 패턴** | **CommunityToolkit.Mvvm** | `[ObservableProperty]`, `[RelayCommand]` 기반 클린 아키텍처 |
 | **정적 분석 엔진** | **Mono.Cecil 0.11.6** | 게임 실행 없는 PE 어셈블리 메타데이터 분석 |
-| **단위 테스트** | **xUnit + Avalonia.Headless** | 비헤드리스 단위 테스트 및 UI 헤드리스 세션 테스트 (228개 테스트) |
+| **단위 테스트** | **xUnit + Avalonia.Headless** | 비헤드리스 단위 테스트 및 UI 헤드리스 세션 테스트 (266개 테스트) |
 
 ---
 
@@ -77,7 +77,7 @@ cd bcl-tool-app
 dotnet build BclToolApp.sln -c Release
 ```
 
-### 3. 테스트 실행 (228개 테스트 All-Green)
+### 3. 테스트 실행 (266개 테스트 All-Green)
 ```powershell
 dotnet test BclToolApp.sln -p:UsedAvaloniaProducts= -v:minimal
 ```

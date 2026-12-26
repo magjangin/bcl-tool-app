@@ -195,16 +195,24 @@ public sealed class GameDiscoveryService
                     {
                         var companyName = lines[0];
                         var productName = lines[1];
-                        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                        var localLow = Path.Combine(Path.GetDirectoryName(localAppData)!, "LocalLow");
-                        var localLowPlayerLog = Path.Combine(localLow, companyName, productName, "Player.log");
-                        if (File.Exists(localLowPlayerLog))
+                        if (BclTransplantService.IsSafeFileName(companyName) && BclTransplantService.IsSafeFileName(productName))
                         {
-                            logs.Add(localLowPlayerLog);
+                            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                            var appDataParent = string.IsNullOrWhiteSpace(localAppData) ? null : Path.GetDirectoryName(localAppData);
+                            if (!string.IsNullOrWhiteSpace(appDataParent))
+                            {
+                                var localLow = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(appDataParent, "LocalLow")));
+                                var localLowPlayerLog = Path.GetFullPath(Path.Combine(localLow, companyName, productName, "Player.log"));
+                                var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+                                if (localLowPlayerLog.StartsWith(localLow + Path.DirectorySeparatorChar, comparison) && File.Exists(localLowPlayerLog))
+                                {
+                                    logs.Add(localLowPlayerLog);
+                                }
+                            }
                         }
                     }
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or PathTooLongException) { }
             }
         }
 

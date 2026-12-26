@@ -1,7 +1,7 @@
 # bcl tool app — 작업자 진입점 (AGENTS.md)
 
-> 최종 갱신: 2026-12-26 (v1.3.2). Unity Mono 게임의 스트리핑된 BCL 탐지·이식 및 MelonLoader 크래시 진단용 오프라인 Avalonia 앱(독립 도구).
-> **환경·상태:** .NET `net8.0` (`BclToolApp.sln`, `BclToolApp.csproj`, `BclToolApp.Tests\BclToolApp.Tests.csproj`) · 테스트 228개 통과(경고 0개) · git 원격 `origin`/`local` · 인게임·GUI 실기 검증 미실시.
+> 최종 갱신: 2026-12-26 (v1.3.3). Unity Mono 게임의 스트리핑된 BCL 탐지·이식 및 MelonLoader 크래시 진단용 오프라인 Avalonia 앱(독립 도구).
+> **환경·상태:** .NET `net8.0` (`BclToolApp.sln`, `BclToolApp.csproj`, `BclToolApp.Tests\BclToolApp.Tests.csproj`) · 테스트 266개 통과(경고 0개, 고유 133개×2 실행) · git 원격 `origin`/`local` · 인게임·GUI 실기 검증 미실시.
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 

@@ -305,4 +305,89 @@ public sealed partial class BugReproTests
         Assert.True(pFound);
         Assert.Contains("프로퍼티 발견", pDetails);
     }
+
+    [Theory]
+    [InlineData("CON.dll")]
+    [InlineData("NUL.dll")]
+    [InlineData("AUX .dll")]
+    [InlineData("CONIN$.dll")]
+    [InlineData("CONOUT$.dll")]
+    [InlineData("COM1.dll")]
+    [InlineData("LPT9.dll")]
+    [InlineData("mscorlib.dll.")]
+    [InlineData("mscorlib.dll ")]
+    public void ReservedDeviceAndTrailingDotNamesAreRejected(string unsafeName)
+    {
+        var game = Path.Combine(root, "UnsafeNameGame");
+        var donor = Path.Combine(root, "UnsafeNameDonor");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(donor);
+
+        var result = new BclTransplantService().ExecuteTransplant(donor, game, new[] { unsafeName }, createBackupFirst: false);
+        Assert.False(result.Success);
+        Assert.Contains(result.Errors, e => e.Contains("잘못된 DLL 파일명"));
+    }
+
+    [Theory]
+    [InlineData("CON.dll")]
+    [InlineData("NUL")]
+    [InlineData("foo.")]
+    [InlineData("foo ")]
+    [InlineData(".BCL-BACKUP.JSON")]
+    public void RestoreBackupRejectsUnsafeManifestKeys(string unsafeKey)
+    {
+        var game = Path.Combine(root, "UnsafeRestoreGame");
+        var backup = Path.Combine(root, "UnsafeRestoreBackup");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(backup);
+
+        var manifest = new BclTransplantService.BackupManifest
+        {
+            TargetPath = game,
+            Files = new Dictionary<string, string> { [unsafeKey] = "00" },
+            ReplacedFiles = new List<string> { unsafeKey }
+        };
+        File.WriteAllText(Path.Combine(backup, ".bcl-backup.json"), System.Text.Json.JsonSerializer.Serialize(manifest));
+
+        var ok = new BclTransplantService().RestoreBackup(backup, game, out var error);
+        Assert.False(ok);
+        Assert.NotEmpty(error);
+    }
+
+    [Fact]
+    public void RefreshBackupsClearsStaleSelectedBackup()
+    {
+        var gameA = Path.Combine(root, "RefreshGameA", "Managed");
+        var gameB = Path.Combine(root, "RefreshGameB", "Managed");
+        var donor = Path.Combine(root, "RefreshDonor");
+        Directory.CreateDirectory(gameA);
+        Directory.CreateDirectory(gameB);
+        Directory.CreateDirectory(donor);
+        Dll(gameA, "mscorlib.dll");
+        Dll(gameB, "mscorlib.dll");
+        Dll(donor, "System.Core.dll");
+
+        var service = new BclTransplantService();
+        var res = service.ExecuteTransplant(donor, gameA, new[] { "System.Core.dll" }, createBackupFirst: true);
+        Assert.True(res.Success);
+
+        var diff = new AssemblyDiffViewModel { GameManagedPath = gameA, DonorBclPath = donor };
+        var vm = new TransplantViewModel(diff);
+        vm.RefreshBackups();
+        Assert.NotNull(vm.SelectedBackup);
+
+        // Switching to a game with no backups must clear SelectedBackup.
+        diff.GameManagedPath = gameB;
+        vm.RefreshBackups();
+        Assert.Null(vm.SelectedBackup);
+        Assert.False(vm.HasSelectedBackup);
+
+        // Blank path must also clear SelectedBackup.
+        diff.GameManagedPath = gameA;
+        vm.RefreshBackups();
+        Assert.NotNull(vm.SelectedBackup);
+        diff.GameManagedPath = string.Empty;
+        vm.RefreshBackups();
+        Assert.Null(vm.SelectedBackup);
+    }
 }

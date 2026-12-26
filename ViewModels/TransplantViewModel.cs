@@ -123,12 +123,15 @@ public partial class TransplantViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(gamePath))
         {
             AvailableBackups.Clear();
+            SelectedBackup = null;
             return;
         }
 
         var list = _transplantService.FindBackups(gamePath);
         AvailableBackups = new ObservableCollection<BclTransplantService.BackupEntry>(list);
-        if (AvailableBackups.Count > 0 && SelectedBackup == null)
+        if (AvailableBackups.Count == 0)
+            SelectedBackup = null;
+        else if (SelectedBackup == null || !AvailableBackups.Any(b => string.Equals(b.BackupPath, SelectedBackup.BackupPath, StringComparison.OrdinalIgnoreCase)))
             SelectedBackup = AvailableBackups[0];
     }
 

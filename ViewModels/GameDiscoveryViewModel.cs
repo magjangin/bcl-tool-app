@@ -46,6 +46,14 @@ public partial class GameDiscoveryViewModel : ObservableObject
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsIdle));
     partial void OnSearchQueryChanged(string value) => DebounceApplyFilter(value);
 
+    public void CancelPendingWork()
+    {
+        _searchDebounceCts?.Cancel();
+        _searchDebounceCts = null;
+        if (DiscoverCancelCommand.CanExecute(null))
+            DiscoverCancelCommand.Execute(null);
+    }
+
     private async void DebounceApplyFilter(string query)
     {
         _searchDebounceCts?.Cancel();
