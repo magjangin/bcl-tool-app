@@ -49,7 +49,7 @@ public sealed class GameDiscoveryService
                 libraries.Add(path);
                 var vdf = Path.Combine(path, "steamapps", "libraryfolders.vdf");
                 if (File.Exists(vdf))
-                    foreach (Match match in Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s*\"((?:\\\\.|[^\"\\\\])*)\"", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))
+                    foreach (Match match in Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s*\"((?:\\\\.|[^\"\\\\])*)\"", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
                         libraries.Add(match.Groups[1].Value.Replace(@"\\", @"\"));
             }
             catch (OperationCanceledException) { throw; }

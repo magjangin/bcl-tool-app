@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -29,8 +30,8 @@ public sealed class DonorSearchService
         ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     // Unity stamps "2019.4.27f1" into globalgamemanagers; UnityPlayer.dll may only carry "2019.4.27.43569".
-    private static readonly Regex StampedVersion = new(@"\b(\d{1,4})\.(\d{1,2})\.(\d{1,3})[fpbax]\d{1,3}\b", RegexOptions.Compiled);
-    private static readonly Regex PlainVersion = new(@"\b(\d{1,4})\.(\d{1,2})\.(\d{1,3})\b", RegexOptions.Compiled);
+    private static readonly Regex StampedVersion = new(@"\b([0-9]{1,4})\.([0-9]{1,2})\.([0-9]{1,3})[fpbax][0-9]{1,3}\b", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    private static readonly Regex PlainVersion = new(@"\b([0-9]{1,4})\.([0-9]{1,2})\.([0-9]{1,3})\b", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private sealed record DeepInfo(int Major, int Methods, bool HasGetPEKind, bool IsReferenceAssembly, string? Error);
     private readonly ConcurrentDictionary<string, DeepInfo> _deepCache = new();
@@ -313,7 +314,11 @@ public sealed class DonorSearchService
         var match = StampedVersion.Match(version);
         if (!match.Success) match = PlainVersion.Match(version);
         if (!match.Success) return null;
-        return (int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value), int.Parse(match.Groups[3].Value));
+        if (!int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int major)
+            || !int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int minor)
+            || !int.TryParse(match.Groups[3].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int patch))
+            return null;
+        return (major, minor, patch);
     }
 
     private static string Match(string? text)

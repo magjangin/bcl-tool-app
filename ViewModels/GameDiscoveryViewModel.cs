@@ -216,7 +216,7 @@ public partial class GameDiscoveryViewModel : ObservableObject
         try
         {
             if (SelectedGame == null || !Directory.Exists(SelectedGame.InstallPath)) { Status = "설치된 게임을 먼저 선택하세요."; return; }
-            Process.Start(new ProcessStartInfo { FileName = SelectedGame.InstallPath, UseShellExecute = true });
+            using var _ = Process.Start(new ProcessStartInfo { FileName = SelectedGame.InstallPath, UseShellExecute = true });
         }
         catch (Exception ex) { Status = $"폴더 열기 실패: {ex.Message}"; }
     }

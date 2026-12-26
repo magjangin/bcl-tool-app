@@ -11,39 +11,39 @@ public class CrashLogAnalyzerService
 {
     private static readonly Regex MissingMethodRegex = new(
         @"(?:--->\s*|Caused by:\s*)?(?:System\.)?MissingMethodException:\s*(?:Method not found:)?\s*['""]?([^'""]+)['""]?",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex TypeLoadRegex = new(
         @"(?:--->\s*|Caused by:\s*)?(?:System\.)?TypeLoadException:\s*(?:Could not resolve type with token [0-9a-fA-F]+ from typeref \(expected (?:class|type) ['""]?([^'""]+)['""]? in assembly ['""]?([^'""]+)['""]?\)|Could not (?:load|resolve) type ['""]?([^'""]+)['""]?\s*(?:from|in) assembly\s*['""]?([^'""]+)['""]?)",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     // Mono cannot build a type whose base or interface lost virtual methods to stripping,
     // e.g. MelonLoader's System.Reflection.DelegatingTypeInfo over a stripped TypeInfo.
     private static readonly Regex VTableSetupRegex = new(
         @"VTable setup of type ['""]?([^'""\s]+)['""]? failed",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     // Mono fails to load an instance field if its declared type was stripped or missing:
     // e.g. "TypeLoadException: Invalid type SomeType for instance field Class:field"
     private static readonly Regex InvalidFieldTypeRegex = new(
         @"(?:--->\s*|Caused by:\s*)?(?:System\.)?TypeLoadException:\s*Invalid type ['""]?([^'""]+)['""]?\s+for instance field\s+['""]?([^'""]+)['""]?",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex FileNotFoundRegex = new(
         @"(?:--->\s*|Caused by:\s*)?(?:System\.IO\.)?(?:FileNotFoundException|FileLoadException):\s*(?:Could not load file or assembly\s*['""]?([^'""]+)['""]?)",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex BadImageRegex = new(
         @"(?:--->\s*|Caused by:\s*)?(?:System\.)?BadImageFormatException:\s*([^\r\n]+)",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex NativeCrashRegex = new(
         @"(?:SIGSEGV|signal 11|Crash in libil2cpp\.so|Crash in libmono\.so|UnityPlayer\.dll!0x[0-9a-fA-F]+)",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex LoaderBootstrapRegex = new(
         @"\[MelonLoader\]\s*(?:\[ERROR\]\s*)?(?:Bootstrap Failure|Failed to load|Hook Failure|Failed to initialize)|\[(?:Fatal|Error)\s*:\s*BepInEx\]|\[BepInEx\]\s*(?:Fatal|Error)",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly HashSet<string> ExcludedNuGetPackageAssemblies = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -350,7 +350,7 @@ public class CrashLogAnalyzerService
     {
         if (!string.IsNullOrWhiteSpace(result.TargetAssembly))
         {
-            if (Regex.IsMatch(result.TargetAssembly, @"Version=(?:[5-9]|[1-9]\d+)\.", RegexOptions.IgnoreCase))
+            if (Regex.IsMatch(result.TargetAssembly, @"Version=(?:[5-9]|[1-9][0-9]+)\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
                 return false;
 
             var name = result.TargetAssembly.Split(',')[0].Trim();
