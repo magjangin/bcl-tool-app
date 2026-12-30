@@ -138,37 +138,6 @@ public partial class AssemblyDiffViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void Scan()
-    {
-        if (IsScanning) return;
-        IsScanning = true;
-        try
-        {
-            InvalidateScan();
-            if (!ResolvePaths(out var error))
-            {
-                StatusSummary = error;
-                return;
-            }
-
-            var items = _inspectorService.CompareDirectories(GameManagedPath, DonorBclPath);
-            AllDiffItems = new ObservableCollection<AssemblyDiffItem>(items);
-            ApplyFilter();
-
-            int missingCount = items.Count(x => x.Status == AssemblyDiffStatus.MissingInGame);
-            int mismatchCount = items.Count(x => x.Status == AssemblyDiffStatus.VersionMismatch);
-            StatusSummary = $"총 {items.Count}개 어셈블리 검사 완료 (누락: {missingCount}개, 버전불일치: {mismatchCount}개, 내용차이: {items.Count(x => x.Status == AssemblyDiffStatus.ContentMismatch)}개, 분석불가: {items.Count(x => x.Status == AssemblyDiffStatus.InvalidAssembly)}개)";
-        }
-        catch (Exception ex)
-        {
-            StatusSummary = $"비교 실패: {ex.Message}";
-        }
-        finally
-        {
-            IsScanning = false;
-        }
-    }
-
     public async Task ScanAsync()
     {
         if (IsScanning) return;

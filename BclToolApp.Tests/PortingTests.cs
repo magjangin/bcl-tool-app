@@ -168,11 +168,11 @@ public sealed class PortingTests : IDisposable
     }
 
     [Fact]
-    public void SelectionNotifiesAndChangingPathsInvalidatesScan()
+    public async Task SelectionNotifiesAndChangingPathsInvalidatesScan()
     {
         Assembly(Donor);
         var vm = new AssemblyDiffViewModel { GameManagedPath = Game, DonorBclPath = Donor };
-        vm.ScanCommand.Execute(null);
+        await vm.ScanAsync();
         var item = Assert.Single(vm.AllDiffItems);
         var notified = false;
         item.PropertyChanged += (_, e) => notified |= e.PropertyName == nameof(item.IsSelectedForTransplant);
@@ -184,24 +184,24 @@ public sealed class PortingTests : IDisposable
         Assert.Empty(vm.AllDiffItems);
         Assert.Empty(vm.FilteredDiffItems);
         Assert.Null(vm.SelectedItem);
-        vm.ScanCommand.Execute(null);
+        await vm.ScanAsync();
         Assert.Contains("존재", vm.StatusSummary);
     }
 
     [Fact]
-    public void ViewModelRestoresOriginalGameAfterPathChanges()
+    public async Task ViewModelRestoresOriginalGameAfterPathChanges()
     {
         Assembly(Game);
         Assembly(Donor, version: 2);
         var original = File.ReadAllBytes(Path.Combine(Game, "System.Core.dll"));
         var diff = new AssemblyDiffViewModel { GameManagedPath = Game, DonorBclPath = Donor };
-        diff.ScanCommand.Execute(null);
+        await diff.ScanAsync();
         Assert.Single(diff.AllDiffItems).IsSelectedForTransplant = true;
         var vm = new TransplantViewModel(diff);
-        vm.ExecuteTransplantCommand.Execute(null);
+        await vm.ExecuteTransplantAsync();
         Assert.True(vm.HasBackup);
         diff.GameManagedPath = Donor;
-        vm.RestoreLastBackupCommand.Execute(null);
+        await vm.RestoreLastBackupAsync();
         Assert.Equal(original, File.ReadAllBytes(Path.Combine(Game, "System.Core.dll")));
         Assert.Contains("복원 완료", vm.ExecutionLog);
     }

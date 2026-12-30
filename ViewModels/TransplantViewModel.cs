@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -47,8 +48,9 @@ public partial class TransplantViewModel : ObservableObject
     public bool IsNotTransplanting => !IsTransplanting;
     partial void OnIsTransplantingChanged(bool value) => OnPropertyChanged(nameof(IsNotTransplanting));
 
+    // 백업·복사·검증은 파일 수백 개를 읽고 쓴다. 화면 스레드에서 돌리면 끝날 때까지 창이 멈춘다.
     [RelayCommand]
-    public void ExecuteTransplant()
+    public async Task ExecuteTransplantAsync()
     {
         if (IsTransplanting) return;
         IsTransplanting = true;
@@ -72,42 +74,44 @@ public partial class TransplantViewModel : ObservableObject
 
             ExecutionLog = $"[진행] {targets.Count}개 어셈블리 이식 작업을 시작합니다...\n";
 
-            var res = _transplantService.ExecuteTransplant(donorPath, gamePath, targets, AutoBackup);
+            var autoBackup = AutoBackup;
+            var res = await Task.Run(() => _transplantService.ExecuteTransplant(donorPath, gamePath, targets, autoBackup));
+            var log = new StringBuilder(ExecutionLog);
 
             if (!string.IsNullOrEmpty(res.BackupPath))
             {
                 LastBackupPath = res.BackupPath;
                 _lastBackupGamePath = Path.GetFullPath(gamePath);
                 HasBackup = true;
-                ExecutionLog += $"[백업 완료] 안전 백업 생성됨 -> {res.BackupPath}\n";
+                log.Append($"[백업 완료] 안전 백업 생성됨 -> {res.BackupPath}\n");
             }
             else if (res.Success)
             {
                 LastBackupPath = string.Empty;
                 _lastBackupGamePath = string.Empty;
                 HasBackup = false;
-                ExecutionLog += "[경고] 백업 없이 이식이 실행되어 이전 백업 복원 링크가 무효화되었습니다.\n";
+                log.Append("[경고] 백업 없이 이식이 실행되어 이전 백업 복원 링크가 무효화되었습니다.\n");
             }
 
             foreach (var w in res.Warnings)
             {
-                ExecutionLog += $"[경고] {w}\n";
+                log.Append($"[경고] {w}\n");
             }
 
             foreach (var f in res.CopiedFiles)
             {
-                ExecutionLog += $"[성공] 복사됨: {f}\n";
+                log.Append($"[성공] 복사됨: {f}\n");
             }
 
             foreach (var e in res.Errors)
             {
-                ExecutionLog += $"[실패] {e}\n";
+                log.Append($"[실패] {e}\n");
             }
 
-            ExecutionLog += $"\n[완료 요약] {res.LogSummary}";
+            ExecutionLog = log.Append($"\n[완료 요약] {res.LogSummary}").ToString();
 
             // 작업 후 Diff 갱신 및 백업 목록 새로고침
-            _diffVm.ScanCommand.Execute(null);
+            await _diffVm.ScanAsync();
             RefreshBackups();
         }
         finally
@@ -136,35 +140,47 @@ public partial class TransplantViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void RestoreSelectedBackup()
+    public async Task RestoreSelectedBackupAsync()
     {
-        if (SelectedBackup == null || !Directory.Exists(SelectedBackup.BackupPath))
+        // 이식이 도는 동안 같은 파일을 되돌리지 않는다. 예전에는 창이 멈춰 있어 누를 수 없었다.
+        if (IsTransplanting) return;
+        var backup = SelectedBackup;
+        if (backup == null || !Directory.Exists(backup.BackupPath))
         {
             ExecutionLog += "\n[오류] 복원할 백업 항목을 목록에서 선택하세요.";
             return;
         }
 
-        string target = !string.IsNullOrWhiteSpace(SelectedBackup.TargetPath)
-            ? SelectedBackup.TargetPath
-            : _diffVm.GameManagedPath;
+        IsTransplanting = true;
+        try
+        {
+            string target = !string.IsNullOrWhiteSpace(backup.TargetPath)
+                ? backup.TargetPath
+                : _diffVm.GameManagedPath;
 
-        bool success = _transplantService.RestoreBackup(SelectedBackup.BackupPath, target, out string err);
-        if (success)
-        {
-            ExecutionLog += $"\n[선택 복원 완료] {SelectedBackup.FolderName} 에서 원래 파일로 성공적으로 복원되었습니다.";
-            _diffVm.ScanCommand.Execute(null);
-            RefreshBackups();
+            var (success, err) = await RestoreAsync(backup.BackupPath, target);
+            if (success)
+            {
+                ExecutionLog += $"\n[선택 복원 완료] {backup.FolderName} 에서 원래 파일로 성공적으로 복원되었습니다.";
+                await _diffVm.ScanAsync();
+                RefreshBackups();
+            }
+            else
+            {
+                ExecutionLog += $"\n[선택 복원 실패] {err}";
+            }
         }
-        else
+        finally
         {
-            ExecutionLog += $"\n[선택 복원 실패] {err}";
+            IsTransplanting = false;
         }
     }
 
-    public Task ExecuteTransplantAsync() => Task.Run(ExecuteTransplant);
+    private Task<(bool Success, string Error)> RestoreAsync(string backupPath, string target) => Task.Run(() =>
+        (_transplantService.RestoreBackup(backupPath, target, out string err), err));
 
     [RelayCommand]
-    public void RestoreLastBackup()
+    public async Task RestoreLastBackupAsync()
     {
         if (IsTransplanting) return;
         IsTransplanting = true;
@@ -176,11 +192,11 @@ public partial class TransplantViewModel : ObservableObject
                 return;
             }
 
-            bool success = _transplantService.RestoreBackup(LastBackupPath, _lastBackupGamePath, out string err);
+            var (success, err) = await RestoreAsync(LastBackupPath, _lastBackupGamePath);
             if (success)
             {
                 ExecutionLog += $"\n[복원 완료] {LastBackupPath} 에서 원래 파일로 성공적으로 복원되었습니다.";
-                _diffVm.ScanCommand.Execute(null);
+                await _diffVm.ScanAsync();
             }
             else
             {
@@ -192,7 +208,5 @@ public partial class TransplantViewModel : ObservableObject
             IsTransplanting = false;
         }
     }
-
-    public Task RestoreLastBackupAsync() => Task.Run(RestoreLastBackup);
 }
 

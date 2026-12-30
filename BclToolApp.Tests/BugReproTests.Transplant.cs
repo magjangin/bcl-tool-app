@@ -64,7 +64,7 @@ public sealed partial class BugReproTests
     }
 
     [Fact]
-    public void RollbackAfterUnbackedSecondTransplantDoesNotLeaveMixedState()
+    public async Task RollbackAfterUnbackedSecondTransplantDoesNotLeaveMixedState()
     {
         var game = Path.Combine(root, "Managed");
         var donor = Path.Combine(root, "Donor");
@@ -74,13 +74,13 @@ public sealed partial class BugReproTests
         var originalCore = File.ReadAllBytes(Path.Combine(game, "System.Core.dll"));
         var diff = new AssemblyDiffViewModel { GameManagedPath = game, DonorBclPath = donor };
         var vm = new TransplantViewModel(diff);
-        diff.ScanCommand.Execute(null);
+        await diff.ScanAsync();
         diff.AllDiffItems.Single(x => x.FileName == "System.Core.dll").IsSelectedForTransplant = true;
-        vm.ExecuteTransplantCommand.Execute(null);
+        await vm.ExecuteTransplantAsync();
         vm.AutoBackup = false;
         diff.AllDiffItems.Single(x => x.FileName == "System.Data.dll").IsSelectedForTransplant = true;
-        vm.ExecuteTransplantCommand.Execute(null);
-        vm.RestoreLastBackupCommand.Execute(null);
+        await vm.ExecuteTransplantAsync();
+        await vm.RestoreLastBackupAsync();
         // Either everything is rolled back, or the rollback is refused and nothing moves.
         var coreRestored = File.ReadAllBytes(Path.Combine(game, "System.Core.dll")).SequenceEqual(originalCore);
         var dataPresent = File.Exists(Path.Combine(game, "System.Data.dll"));
@@ -194,7 +194,7 @@ public sealed partial class BugReproTests
     }
 
     [Fact]
-    public void IncludeMissingCriticalBclSelectionWorks()
+    public async Task IncludeMissingCriticalBclSelectionWorks()
     {
         var game = Path.Combine(root, "CriticalGame");
         var donor = Path.Combine(root, "CriticalDonor");
@@ -211,7 +211,7 @@ public sealed partial class BugReproTests
             DonorBclPath = donor
         };
 
-        diff.Scan();
+        await diff.ScanAsync();
 
         // Default: does not auto-select missing critical
         diff.IncludeMissingCriticalBcl = false;

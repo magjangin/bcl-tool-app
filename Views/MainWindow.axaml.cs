@@ -22,6 +22,12 @@ public partial class MainWindow : Window
                     vm.GameDiscovery.Status = $"초기 검색 실패: {ex.Message}";
             }
         };
+        // 이식·복원 도중에 닫으면 게임 파일이 반쯤 바뀐 채 남는다.
+        Closing += (_, e) =>
+        {
+            if (DataContext is BclToolApp.ViewModels.MainWindowViewModel { Transplant.IsTransplanting: true })
+                e.Cancel = true;
+        };
         Closed += (_, _) =>
         {
             _isClosed = true;
