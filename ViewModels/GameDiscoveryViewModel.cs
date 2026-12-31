@@ -46,18 +46,24 @@ public partial class GameDiscoveryViewModel : ObservableObject
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsIdle));
     partial void OnSearchQueryChanged(string value) => DebounceApplyFilter(value);
 
+    private static void CancelSearchDebounce(ref CancellationTokenSource? field)
+    {
+        var prev = Interlocked.Exchange(ref field, null);
+        if (prev is null) return;
+        try { prev.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
     public void CancelPendingWork()
     {
-        _searchDebounceCts?.Cancel();
-        _searchDebounceCts = null;
+        CancelSearchDebounce(ref _searchDebounceCts);
         if (DiscoverCancelCommand.CanExecute(null))
             DiscoverCancelCommand.Execute(null);
     }
 
     private async void DebounceApplyFilter(string query)
     {
-        _searchDebounceCts?.Cancel();
-        _searchDebounceCts = null;
+        CancelSearchDebounce(ref _searchDebounceCts);
 
         if (_games.Length < 100 || SynchronizationContext.Current is null || string.IsNullOrWhiteSpace(query))
         {
@@ -74,11 +80,11 @@ public partial class GameDiscoveryViewModel : ObservableObject
                 ApplyFilter();
         }
         catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
         catch (Exception ex) { Status = $"필터 적용 실패: {ex.Message}"; }
         finally
         {
-            if (ReferenceEquals(_searchDebounceCts, cts))
-                _searchDebounceCts = null;
+            Interlocked.CompareExchange(ref _searchDebounceCts, null, cts);
             cts.Dispose();
         }
     }

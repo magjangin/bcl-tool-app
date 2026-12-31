@@ -248,9 +248,17 @@ public partial class AssemblyDiffViewModel : ObservableObject
         string? donorPath = item.DonorExists ? Path.Combine(DonorBclPath, item.FileName) : null;
 
         SymbolSearchResult = "심볼 분석 중...";
-        var result = await Task.Run(() => _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, query));
-        if (version == _symbolSearchVersion)
-            SymbolSearchResult = result;
+        try
+        {
+            var result = await Task.Run(() => _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, query));
+            if (version == _symbolSearchVersion)
+                SymbolSearchResult = result;
+        }
+        catch (Exception ex)
+        {
+            if (version == _symbolSearchVersion)
+                SymbolSearchResult = $"심볼 분석 실패: {ex.Message}";
+        }
     }
 
     /// <summary>Donor-only DLLs are mostly the donor game's own dependencies, so only BCL names are toggled.</summary>
