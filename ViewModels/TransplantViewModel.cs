@@ -12,9 +12,16 @@ namespace BclToolApp.ViewModels;
 
 public partial class TransplantViewModel : ObservableObject
 {
+    private const int MaxLogLength = 100_000;
     private readonly BclTransplantService _transplantService = new();
     private readonly AssemblyDiffViewModel _diffVm;
     private string _lastBackupGamePath = string.Empty;
+
+    private void AppendLog(string text)
+    {
+        var combined = ExecutionLog + text;
+        ExecutionLog = combined.Length > MaxLogLength ? combined[^MaxLogLength..] : combined;
+    }
 
     public TransplantViewModel(AssemblyDiffViewModel diffVm)
     {
@@ -109,6 +116,8 @@ public partial class TransplantViewModel : ObservableObject
             }
 
             ExecutionLog = log.Append($"\n[완료 요약] {res.LogSummary}").ToString();
+            if (ExecutionLog.Length > MaxLogLength)
+                ExecutionLog = ExecutionLog[^MaxLogLength..];
 
             // 작업 후 Diff 갱신 및 백업 목록 새로고침
             await _diffVm.ScanAsync();
@@ -147,7 +156,7 @@ public partial class TransplantViewModel : ObservableObject
         var backup = SelectedBackup;
         if (backup == null || !Directory.Exists(backup.BackupPath))
         {
-            ExecutionLog += "\n[오류] 복원할 백업 항목을 목록에서 선택하세요.";
+            AppendLog("\n[오류] 복원할 백업 항목을 목록에서 선택하세요.");
             return;
         }
 
@@ -161,13 +170,13 @@ public partial class TransplantViewModel : ObservableObject
             var (success, err) = await RestoreAsync(backup.BackupPath, target);
             if (success)
             {
-                ExecutionLog += $"\n[선택 복원 완료] {backup.FolderName} 에서 원래 파일로 성공적으로 복원되었습니다.";
+                AppendLog($"\n[선택 복원 완료] {backup.FolderName} 에서 원래 파일로 성공적으로 복원되었습니다.");
                 await _diffVm.ScanAsync();
                 RefreshBackups();
             }
             else
             {
-                ExecutionLog += $"\n[선택 복원 실패] {err}";
+                AppendLog($"\n[선택 복원 실패] {err}");
             }
         }
         finally
@@ -188,19 +197,19 @@ public partial class TransplantViewModel : ObservableObject
         {
             if (string.IsNullOrEmpty(LastBackupPath) || !Directory.Exists(LastBackupPath))
             {
-                ExecutionLog += "\n[오류] 복원할 백업 폴더를 찾을 수 없습니다.";
+                AppendLog("\n[오류] 복원할 백업 폴더를 찾을 수 없습니다.");
                 return;
             }
 
             var (success, err) = await RestoreAsync(LastBackupPath, _lastBackupGamePath);
             if (success)
             {
-                ExecutionLog += $"\n[복원 완료] {LastBackupPath} 에서 원래 파일로 성공적으로 복원되었습니다.";
+                AppendLog($"\n[복원 완료] {LastBackupPath} 에서 원래 파일로 성공적으로 복원되었습니다.");
                 await _diffVm.ScanAsync();
             }
             else
             {
-                ExecutionLog += $"\n[복원 실패] {err}";
+                AppendLog($"\n[복원 실패] {err}");
             }
         }
         finally

@@ -51,3 +51,4 @@ dotnet test "BclToolApp.Tests\BclToolApp.Tests.csproj" -c Release
 - 이식·되돌리기·비교 스캔 명령은 모두 백그라운드에서 돈다(예전에는 창이 멈췄다). 화면 스레드에서 도는 동기 `Scan()`은 지웠으니 되살리지 말 것.
 - **이식·되돌리기 중에는 창이 닫히지 않는다**(`MainWindow`의 `Closing`). 백그라운드로 옮기면서 파일을 바꾸는 도중에 앱을 닫을 수 있게 되기 때문이다.
 - 확인한 것은 빌드와 단위 테스트까지다. 실제 창에서 눌러 보지는 않았다.
+- **2026-12-31:** 도너 찾기·비교 스캔·이식/롤백/백업 버튼에 기존 `IsNotSearchingDonor`/`IsNotScanning`/`IsNotTransplanting` 바인딩을 연결해 작업 중 중복 클릭을 차단했고, `TransplantViewModel.ExecutionLog`에 100,000자 길이 상한(`AppendLog`)을 적용했다(Release 빌드 경고 0, 테스트 266/266 통과).

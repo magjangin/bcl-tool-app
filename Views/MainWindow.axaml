@@ -209,6 +209,7 @@
                             <StackPanel Spacing="6">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Button Content="⚡ 자동 준비 (도너 찾기 → 비교 → 파일 선택)" Command="{Binding AssemblyDiff.FindDonorCommand}"
+                                            IsEnabled="{Binding AssemblyDiff.IsNotSearchingDonor}"
                                             Background="#89B4FA" Foreground="#11111B" FontWeight="Bold" Padding="12,6"/>
                                     <Button Content="취소" Command="{Binding AssemblyDiff.FindDonorCancelCommand}"
                                             Background="#313244" Foreground="#CDD6F4" Padding="10,6"/>
@@ -240,7 +241,7 @@
                             <!-- 자동 준비가 한 번에 하는 일을 하나씩 하고 싶을 때만 펼친다. -->
                             <Expander Header="직접 하나씩 하기" HorizontalAlignment="Stretch">
                                 <WrapPanel ItemSpacing="8" LineSpacing="6">
-                                    <Button Content="디렉토리 비교 스캔" Command="{Binding AssemblyDiff.ScanCommand}"/>
+                                    <Button Content="디렉토리 비교 스캔" Command="{Binding AssemblyDiff.ScanCommand}" IsEnabled="{Binding AssemblyDiff.IsNotScanning}"/>
                                     <Button Content="권장 BCL 자동 선택" Command="{Binding AssemblyDiff.SelectRecommendedCommand}"/>
                                     <Button Content="누락 BCL 전체 선택/해제" Command="{Binding AssemblyDiff.ToggleSelectAllMissingCommand}"/>
                                 </WrapPanel>
@@ -341,7 +342,7 @@
                                        Foreground="#A6E3A1" FontSize="11"/>
 
                             <!-- Controls -->
-                            <Grid ColumnDefinitions="Auto,12,Auto,12,Auto,*" Margin="0,6,0,0">
+                            <Grid ColumnDefinitions="Auto,12,Auto,12,Auto,*" Margin="0,6,0,0" IsEnabled="{Binding Transplant.IsNotTransplanting}">
                                 <CheckBox Grid.Column="0" Content="이식 전 자동 타임스탬프 백업 생성" IsChecked="{Binding Transplant.AutoBackup}"
                                           Foreground="#BAC2DE" VerticalAlignment="Center"/>
                                 <Button Grid.Column="2" Content="🚀 선택된 BCL 안전 이식 실행" Command="{Binding Transplant.ExecuteTransplantCommand}"
@@ -351,7 +352,7 @@
                             </Grid>
 
                             <!-- Multi-backup history manager -->
-                            <Expander Header="📁 과거 백업 목록 및 시점 복원 (Backup History)" Background="#1E1E2E" Margin="0,4,0,0">
+                            <Expander Header="📁 과거 백업 목록 및 시점 복원 (Backup History)" Background="#1E1E2E" Margin="0,4,0,0" IsEnabled="{Binding Transplant.IsNotTransplanting}">
                                 <StackPanel Spacing="6" Margin="4">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <Button Content="🔄 백업 목록 새로고침" Command="{Binding Transplant.RefreshBackupsCommand}"
