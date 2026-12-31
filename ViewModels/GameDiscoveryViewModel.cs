@@ -154,15 +154,25 @@ public partial class GameDiscoveryViewModel : ObservableObject
         catch (Exception ex) { Status = $"검사 실패: {ex.Message}"; }
         finally { IsBusy = false; }
     }
+    private bool _isSettingTarget;
+
     [RelayCommand]
     private async Task UseAsTargetAsync()
     {
-        if (!ValidateManaged()) return;
-        _diff.GameManagedPath = SelectedGame!.ManagedPath;
-        Status = $"대상 게임 지정: {SelectedGame.Name} · 같은 Unity LTS 줄의 도너를 찾는 중…";
-        _navigate(2);
-        await _diff.FindDonorCommand.ExecuteAsync(null);
-        Status = $"대상 게임 지정: {SelectedGame.Name} · {_diff.DonorSearchStatus.Split('\n')[0]}";
+        if (_isSettingTarget || !ValidateManaged()) return;
+        _isSettingTarget = true;
+        try
+        {
+            _diff.GameManagedPath = SelectedGame!.ManagedPath;
+            Status = $"대상 게임 지정: {SelectedGame.Name} · 같은 Unity LTS 줄의 도너를 찾는 중…";
+            _navigate(2);
+            await _diff.FindDonorCommand.ExecuteAsync(null);
+            Status = $"대상 게임 지정: {SelectedGame.Name} · {_diff.DonorSearchStatus.Split('\n')[0]}";
+        }
+        finally
+        {
+            _isSettingTarget = false;
+        }
     }
 
     [RelayCommand]

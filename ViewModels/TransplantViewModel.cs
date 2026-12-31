@@ -121,13 +121,15 @@ public partial class TransplantViewModel : ObservableObject
 
             // 작업 후 Diff 갱신 및 백업 목록 새로고침
             await _diffVm.ScanAsync();
-            RefreshBackups();
+            await RefreshBackupsAsync();
         }
         finally
         {
             IsTransplanting = false;
         }
     }
+
+    private int _backupRefreshVersion;
 
     [RelayCommand]
     public void RefreshBackups()
@@ -141,6 +143,27 @@ public partial class TransplantViewModel : ObservableObject
         }
 
         var list = _transplantService.FindBackups(gamePath);
+        ApplyBackups(list);
+    }
+
+    private async Task RefreshBackupsAsync()
+    {
+        var version = ++_backupRefreshVersion;
+        string gamePath = _diffVm.GameManagedPath;
+        if (string.IsNullOrWhiteSpace(gamePath))
+        {
+            AvailableBackups.Clear();
+            SelectedBackup = null;
+            return;
+        }
+
+        var list = await Task.Run(() => _transplantService.FindBackups(gamePath));
+        if (version != _backupRefreshVersion) return;
+        ApplyBackups(list);
+    }
+
+    private void ApplyBackups(System.Collections.Generic.IReadOnlyList<BclTransplantService.BackupEntry> list)
+    {
         AvailableBackups = new ObservableCollection<BclTransplantService.BackupEntry>(list);
         if (AvailableBackups.Count == 0)
             SelectedBackup = null;
@@ -172,7 +195,7 @@ public partial class TransplantViewModel : ObservableObject
             {
                 AppendLog($"\n[선택 복원 완료] {backup.FolderName} 에서 원래 파일로 성공적으로 복원되었습니다.");
                 await _diffVm.ScanAsync();
-                RefreshBackups();
+                await RefreshBackupsAsync();
             }
             else
             {

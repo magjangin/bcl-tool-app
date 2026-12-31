@@ -230,6 +230,8 @@ public partial class AssemblyDiffViewModel : ObservableObject
         StatusSummary = "경로에 맞는 비교 스캔을 실행하세요.";
     }
 
+    private int _symbolSearchVersion;
+
     [RelayCommand]
     public async Task SearchSymbolAsync()
     {
@@ -239,13 +241,16 @@ public partial class AssemblyDiffViewModel : ObservableObject
             return;
         }
 
+        var version = ++_symbolSearchVersion;
         var item = SelectedItem;
         var query = SymbolSearchQuery;
         string? gamePath = item.GameExists ? Path.Combine(GameManagedPath, item.FileName) : null;
         string? donorPath = item.DonorExists ? Path.Combine(DonorBclPath, item.FileName) : null;
 
         SymbolSearchResult = "심볼 분석 중...";
-        SymbolSearchResult = await Task.Run(() => _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, query));
+        var result = await Task.Run(() => _inspectorService.CompareMemberBetweenAssemblies(gamePath, donorPath, query));
+        if (version == _symbolSearchVersion)
+            SymbolSearchResult = result;
     }
 
     /// <summary>Donor-only DLLs are mostly the donor game's own dependencies, so only BCL names are toggled.</summary>
